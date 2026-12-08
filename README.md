@@ -15,9 +15,7 @@ Case practice for people preparing for senior operations roles: plant heads, sup
 
 ## Getting started
 
-Open `index.html` in a modern browser. No build step or install is needed.
-
-To serve it locally instead, run any static server from this folder, for example:
+`index.html` is the landing page and `app.html` is the practice app. Serve the folder with any static server (the landing page loads ES modules, so opening the file directly will not run its animations), for example:
 
 ```
 npx http-server -p 5500 -c-1
@@ -26,12 +24,15 @@ npx http-server -p 5500 -c-1
 ## Project structure
 
 ```
-index.html          page shell and navigation
-assets/styles.css   design system and layout
+index.html          landing page (built from .taste-skill/index.template.html by .taste-skill/build.py)
+app.html            practice app shell and navigation
+assets/landing.css  landing page styles for the drawn app screens
+assets/styles.css   practice app styles
+assets/system.css, ui/, layout/, motion/, moments/, scenes/, diagrams/   design kit used by the landing page
 assets/data.js      cases, frameworks, method and glossary (edit content here)
 assets/drills.js    brain-gym question generators
 assets/docx.js      reads Word and text files in the browser and turns them into a case
-assets/app.js       router, pages and local progress storage
+assets/app.js       router, pages and local progress storage (app.html#today opens the case of the day)
 assets/unfold-case-template.docx   Word template for writing a case
 ```
 
