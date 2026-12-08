@@ -1,0 +1,7 @@
+.taste-skill/*
+!.taste-skill/index.template.html
+!.taste-skill/build.py
+!.taste-skill/plan.md
+!.taste-skill/root.css
+shots/
+.claude/

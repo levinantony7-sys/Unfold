@@ -1,0 +1,137 @@
+/* UNFOLD landing page: page CSS for the pieces drawn inside visuals (the kit does the rest). */
+
+/* the wordmark: lower-case name, a lime full stop */
+.logo-word { font: 600 22px/1 var(--font-display); letter-spacing: -0.04em; color: var(--ink); text-decoration: none; display: inline-flex; align-items: baseline; gap: 0; }
+.logo-word > span { color: var(--p-accent); }
+html:not([data-tone="dark"]) .closing .logo-word > span { color: var(--p-accent); }
+
+/* status lamps: new, in progress, done */
+.lamp { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px #6f6e69; font-style: normal; }
+.lamp.is-started { box-shadow: none; background: conic-gradient(var(--p-accent) 0 50%, #3a3a37 50% 100%); }
+.lamp.is-done { box-shadow: none; background: var(--p-accent); }
+
+/* ---------- hero: the case window */
+.hero__window { background:
+  radial-gradient(70% 90% at 50% 120%, rgb(215 255 63 / .22), transparent 70%),
+  linear-gradient(#1d1d1b, #1a1b16); }
+.cw { background: #181817; color: #ecebe4; border-radius: 12px; overflow: hidden; font: 400 14px/1.4 var(--font-text);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / .08), 0 30px 70px -30px rgb(0 0 0 / .8); }
+.cw__bar { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; border-bottom: 1px solid rgb(255 255 255 / .07); font-size: 13px; color: #9c9b94; }
+.cw__bar b { color: #ecebe4; font-weight: 500; } .cw__bar .sp { flex: 1; }
+.cw__clock { font: 400 12px/1 var(--font-mono); color: var(--p-accent); font-variant-numeric: tabular-nums; }
+.cw__dots { display: flex; gap: 6px; } .cw__dots i { width: 10px; height: 10px; border-radius: 50%; background: #3a3a37; }
+.cw__body { display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: 420px; }
+.cw__list { border-right: 1px solid rgb(255 255 255 / .07); padding: 10px; display: grid; align-content: start; gap: 2px; }
+.cw__q { height: 34px; margin-bottom: 6px; border-radius: 9px; background: rgb(255 255 255 / .06); display: flex; align-items: center; padding: 0 10px; color: #7f7e78; font-size: 13px; }
+.cw__row { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; align-items: center; gap: 2px 10px; padding: 9px 8px; border-radius: 9px; font-size: 13px; }
+.cw__row.is-on { background: rgb(255 255 255 / .07); }
+.cw__row b { font-weight: 500; color: #ecebe4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cw__row time { color: #7f7e78; font-size: 12px; font-family: var(--font-mono); }
+.cw__row span { grid-column: 2 / -1; color: #8f8e88; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cw__work { min-width: 0; }
+.cw__chat { display: grid; gap: 10px; padding: 16px 18px; align-content: start; }
+.cw__ask { justify-self: end; max-width: 80%; padding: 10px 14px; border-radius: 14px 14px 4px 14px; background: var(--p-accent); color: #141414; font-weight: 500; }
+.cw__ask small { display: block; font: 400 12px/1.3 var(--font-mono); opacity: .7; margin-top: 2px; }
+.cw__tool { display: flex; gap: 8px; align-items: center; font-size: 13px; color: #9c9b94; }
+.cw__tool::before { content: ""; width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid #6f6e69; flex: none; }
+.cw__ans { max-width: 88%; padding: 12px 14px; border-radius: 14px 14px 14px 4px; background: #252523; color: #e9e8e1; }
+.cw__ans b { display: block; font-weight: 500; color: var(--p-accent); font-size: 13px; margin-bottom: 4px; }
+.cw__acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.cw__acts span { height: 30px; padding: 0 12px; border-radius: var(--r-btn); display: inline-flex; align-items: center; font-size: 13px; font-weight: 500; background: rgb(255 255 255 / .08); color: #e9e8e1; }
+.cw__acts span:first-child { background: var(--p-accent); color: #141414; }
+@media (max-width: 639px) {
+  .cw__bar .sp ~ span { display: none; }
+  .cw__body { grid-template-columns: minmax(0, 1fr); }
+  .cw__list { display: none; }
+  .cw__chat { font-size: 13px; padding: 12px 14px; }
+  .cw__tool { display: none; }
+}
+
+/* ---------- nav menu cards: a small drawn preview in each panel */
+.menu-card .panel { --p-h: 150px; display: grid; place-items: center; }
+.mini { width: min(240px, 84%); display: grid; gap: 6px; font: 400 13px/1.3 var(--font-text); color: var(--ink); }
+.mini--list span { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 8px; background: rgb(255 255 255 / .06); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini--drill { gap: 8px; }
+.mini__q { padding: 10px 12px; border-radius: 10px; background: rgb(255 255 255 / .06); }
+.mini__a { justify-self: end; padding: 8px 12px; border-radius: 10px; background: var(--p-accent); color: #141414; font-weight: 500; }
+
+/* ---------- #cases: the app frame (the kit's recipe) */
+.app-intro { color: var(--ink); }
+.app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+.app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+.app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+.app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+.app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+@media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+@media (max-width: 1023px) {
+  .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .app > .app__pane--list { max-height: 252px; }
+  .app > .app__pane--list::after { display: none; }
+  .app .ui-win__side { display: none; }
+  .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+  .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+}
+@media (max-width: 639px) {
+  .app.ui { grid-template-rows: minmax(0, 1fr); }
+  .app > .app__pane--list { display: none; }
+  .app > .app__pane + .app__pane { border-top: 0; }
+}
+.topics { margin-top: var(--s-6); color: var(--muted); font-size: var(--t-lead); }
+.topics li::after { content: "/"; margin-left: var(--s-5); color: var(--p-accent); }
+
+/* ---------- #how: the step number */
+.step-num { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--p-accent); color: #141414; font: 500 15px/1 var(--font-mono); }
+
+/* ---------- #progress: the progress screen inside the device */
+.pg { position: absolute; inset: 0; display: grid; grid-template-columns: 150px minmax(0, 1fr); background: #161615; color: #ecebe4; font: 400 13px/1.35 var(--font-text); }
+.pg__side { display: grid; align-content: start; gap: 2px; padding: 14px 10px; border-right: 1px solid rgb(255 255 255 / .07); color: #9c9b94; }
+.pg__side b { font: 600 16px/1 var(--font-display); letter-spacing: -.04em; color: #ecebe4; padding: 2px 8px 14px; }
+.pg__side span { padding: 7px 8px; border-radius: 7px; }
+.pg__side span.on { background: rgb(255 255 255 / .07); color: #fff; }
+.pg__main { padding: 16px 18px; display: grid; align-content: start; gap: 14px; min-width: 0; }
+.pg__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pg__head h4 { margin: 0; font: 600 16px/1.2 var(--font-text); letter-spacing: -0.01em; color: inherit; }
+.pg__btn { display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 7px; background: var(--p-accent); color: #141414; font-size: 12px; font-weight: 500; }
+.pg__stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.pg__stats div { padding: 10px; border-radius: 9px; background: rgb(255 255 255 / .05); display: grid; gap: 2px; }
+.pg__stats b { font: 500 17px/1.1 var(--font-display); letter-spacing: -.02em; color: #fff; white-space: nowrap; }
+.pg__stats span { color: #8f8e88; font-size: 11px; }
+.pg__chart { padding: 10px 12px; border-radius: 9px; background: rgb(255 255 255 / .05); }
+.pg__label { font-size: 11px; color: #8f8e88; }
+.pg__bars { display: flex; align-items: end; gap: 6px; height: 60px; margin-top: 8px; }
+.pg__bars i { flex: 1; height: calc(var(--v) * 100%); border-radius: 3px 3px 0 0; background: rgb(215 255 63 / .35); }
+.pg__bars i:last-child { background: var(--p-accent); }
+.pg__rows { display: grid; }
+.pg__rows div { display: grid; grid-template-columns: minmax(0, 1fr) 90px 52px 44px; gap: 10px; align-items: center; padding: 7px 2px; border-top: 1px solid rgb(255 255 255 / .07); }
+.pg__rows div > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pg__rows div > span:not(:first-child) { font-family: var(--font-mono); font-size: 12px; color: #9c9b94; text-align: right; }
+.pg__rows em { font-style: normal; font-size: 11px; padding: 3px 8px; border-radius: 99px; justify-self: start; background: rgb(255 255 255 / .08); color: #e9e8e1; }
+.pg__rows em.is-done { background: rgb(215 255 63 / .16); color: var(--p-accent); }
+.pg__rows em.is-new { background: transparent; color: #8f8e88; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); }
+@media (max-width: 767px) { .pg { grid-template-columns: 120px minmax(0, 1fr); } .pg__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pg__rows div { grid-template-columns: minmax(0, 1fr) 84px; } .pg__rows div > span:not(:first-child) { display: none; } }
+
+/* ---------- #faq: the four counts */
+.counts { margin-top: var(--s-5); }
+#faq .faq__item p { margin-bottom: 0; }
+.counts .t-stat { margin: 0; }
+@media (max-width: 767px) { .counts > div { grid-column: span 6; } }
+
+/* the kit's pause buttons inside the dark mocks: a lime ring when focused from the keyboard */
+html body button:is(.ui-pause, .loop-pause):focus-visible { outline: 2px solid #141414; outline-offset: 0; box-shadow: 0 0 0 4px #d7ff3f; }
+
+/* #tools on a phone: smaller panels keep the section near two screens */
+@media (max-width: 639px) { #tools .card .panel { --p-h: 168px; } }
+
+/* the scene ends with air of its own under the device, so #tools needs little of its own above */
+#progress + #tools { padding-top: 8px; }
+
+/* #cases stands on the lit sage ground, so the dark app frame reads against it */
+#cases { background: var(--ground-bg); color: var(--ground-ink);
+  --bg: var(--ground-bg); --surface: var(--ground-surface); --ink: var(--ground-ink); --muted: var(--ground-muted);
+  --action: var(--ground-ink); --action-ink: var(--ground-surface);
+  --line: color-mix(in oklab, var(--ground-ink) 14%, transparent); --line-strong: color-mix(in oklab, var(--ground-ink) 28%, transparent); }
+#cases .topics li::after { color: var(--ground-accent); }
+
+/* below 1024 the frame no longer fills a measured screen, so it takes a height of its own */
+@media (max-width: 1023px) { main > #cases > .wrap > .app.ui.fill { flex: none; height: min(600px, 72svh); } }
+@media (max-width: 639px) { main > #cases > .wrap > .app.ui.fill { height: min(480px, 62svh); } }
