@@ -2,20 +2,41 @@
 
 **Think beyond the obvious.**
 
-An independent operational research journal exploring manufacturing, supply chain, inventory management and business decision-making.
+Case practice for people preparing for senior operations roles: plant heads, supply-chain leads, ops consultants. Work real-number problems, compare your answers with a model answer, and train the quick maths operators use every day.
 
-## Journal V3 — X-RAY Edition
+## What's inside
 
-- Animated homepage and investigation archive
-- UNFOLD research methodology
-- Creator Studio with JSON import and local drafts
-- X-RAY LinkedIn visual generator
-- Static public website export
+- **Case library**: 10 cases across manufacturing, inventory, supply chain, commercial, procurement, service operations and leadership. Each has a brief, data exhibits, step-by-step questions, hints, model answers and takeaways. Filter by domain, difficulty and progress.
+- **Case workspace**: timer against a target time, autosaved answers, hints, reveal-and-rate ("Missed it", "Partly there", "Nailed it").
+- **Brain gym**: generated 10-question sets on percentages, unit economics, flow and capacity, and inventory, with worked explanations.
+- **Toolkit**: the UNFOLD method, 17 frameworks linked to the cases that use them, and a searchable glossary.
+- **Progress**: completion board, self-ratings, brain-gym score chart, day streak, plus export, import and reset.
+- **Add a case**: type it into a form, upload a Word file (.docx) or plain-text file that fills the form for you, or paste JSON. Check, preview and save it to the library. A Word template is at `assets/unfold-case-template.docx`.
 
 ## Getting started
 
-Open `index.html` in a modern browser. No build step is required.
+Open `index.html` in a modern browser. No build step or install is needed.
 
-## Publishing
+To serve it locally instead, run any static server from this folder, for example:
 
-Drafts and local publications use browser localStorage. Export the public website from Creator Studio to distribute published investigations. Hosting the editor alone does not synchronize publications across devices. The editor is not authenticated.
+```
+npx http-server -p 5500 -c-1
+```
+
+## Project structure
+
+```
+index.html          page shell and navigation
+assets/styles.css   design system and layout
+assets/data.js      cases, frameworks, method and glossary (edit content here)
+assets/drills.js    brain-gym question generators
+assets/docx.js      reads Word and text files in the browser and turns them into a case
+assets/app.js       router, pages and local progress storage
+assets/unfold-case-template.docx   Word template for writing a case
+```
+
+To add a built-in case, append an object to `CASES` in `assets/data.js`. The "Add a case" page lists the fields.
+
+## Data and privacy
+
+Answers, progress and added cases are stored in the browser's localStorage. Nothing is sent to a server and there are no accounts, so progress does not sync between devices. Use Export progress on the Progress page to move it.
