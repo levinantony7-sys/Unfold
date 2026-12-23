@@ -1,0 +1,801 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-24",
+  "cases": [
+    {
+      "id": "nummi-fremont-turnaround",
+      "title": "Same plant, same workers — 20% to 2% absenteeism",
+      "domain": "Manufacturing",
+      "industry": "Automotive",
+      "type": "Diagnostic",
+      "level": 2,
+      "minutes": 25,
+      "sourceType": "real",
+      "sourceNote": "Documented historical metrics from the 1984 GM–Toyota NUMMI joint venture in Fremont, California. Sources listed below.",
+      "hook": "How did Toyota turn GM's worst North American factory into a quality leader using roughly 85% of the same union workforce?",
+      "board": [["20% → 2%", "Absenteeism drop"], ["85%", "Same UAW workforce rehired"], ["36–50%", "Fewer labor hours/vehicle"]],
+      "brief": "General Motors closed its Fremont, California plant in 1982 after years of chronic absenteeism (around 20%, spiking toward 50% on Mondays and Fridays), frequent wildcat strikes, and severe quality defects.\n\nIn 1983–1984, GM and Toyota formed NUMMI (New United Motor Manufacturing, Inc.) in the exact same building, rehiring roughly 85% of the former hourly UAW workforce. Toyota brought the Toyota Production System (TPS) — including the Andon cord allowing any worker to stop the line when spotting a defect.",
+      "exhibits": [
+        {
+          "title": "Documented shift between GM Fremont (pre-1982) and NUMMI (post-1984)",
+          "columns": ["Metric", "GM Fremont (prior)", "NUMMI (TPS)"],
+          "rows": [
+            ["Daily absenteeism", "~20% (up to ~50% Mon/Fri)", "~2%"],
+            ["Workforce", "Original UAW plant staff", "~85% rehired from old plant"],
+            ["Line stop authority", "Forbidden (rework at end of line)", "Andon cord — any worker can stop line"],
+            ["Labor hours per vehicle", "Traditional GM baseline", "36–50% fewer hours"]
+          ],
+          "note": "Publicly documented figures from Toyota Global, USC/PM World Journal reviews, and Lean analyses."
+        }
+      ],
+      "questions": [
+        {
+          "q": "If NUMMI kept ~85% of the same workforce and the same building, what was the primary root cause of the old plant's poor performance?",
+          "hint": "Compare the incentive system and line-stop rule rather than blaming individuals.",
+          "answer": "The **management and production system**, not the people. Under GM, keeping the line running at all costs rewarded hiding defects and pushing unfinished cars to a rework lot. Adversarial labor relations and cyclical layoffs destroyed trust. NUMMI replaced blame with job-security commitments, standard work, mother-plant training at Takaoka, and the **Andon cord** (Jidoka) so problems were surfaced immediately and solved at the root."
+        },
+        {
+          "q": "Suppose a traditional plant needs 32 labor hours per vehicle (practice assumption) and achieves a 40% reduction matching the documented 36–50% range. How many labor hours per vehicle does it take after TPS?",
+          "hint": "Multiply 32 by (1 − 0.40).",
+          "eval": { "type": "numeric", "answer": 19.2, "tol": 0.02, "unit": "hours" },
+          "answer": "Practice assumption: 32 × (1 − 0.40) = **19.2 labor hours per vehicle**, saving 12.8 hours per car."
+        },
+        {
+          "q": "Why does empowering operators to stop a moving assembly line often increase *total* good output over a month?",
+          "answer": "- Stops small errors from compounding into massive rework lots.\n- Preserves downstream capacity instead of passing defective assemblies forward.\n- Triggers immediate root-cause containment (Andon + team leader response) so the same failure does not recur every shift.\n- Builds psychological safety, which helped cut absenteeism from ~20% to ~2%."
+        }
+      ],
+      "takeaways": [
+        "Most chronic quality and absenteeism problems are system-design failures, not workforce character flaws.",
+        "Stopping the line to fix defects at source (Jidoka) beats running fast and fixing cars in a rework yard.",
+        "Culture shifts fastest when operational rules change — especially who owns quality and how mistakes are rewarded."
+      ],
+      "frameworks": ["quality", "rootcause", "toc"],
+      "references": [
+        { "title": "Toyota Global — NUMMI History & Production System", "url": "https://www.toyota-global.com/" },
+        { "title": "PM World Journal — NUMMI Case Analysis", "url": "https://pmworldjournal.com/" }
+      ]
+    },
+    {
+      "id": "lego-sku-turnaround",
+      "title": "13,000 SKUs and a burning platform",
+      "domain": "Business turnaround",
+      "industry": "Consumer Goods & Toys",
+      "type": "Decision",
+      "level": 2,
+      "minutes": 25,
+      "sourceType": "real",
+      "sourceNote": "Financial figures sourced from LEGO Group 2003–2005 Annual Reports and management reviews.",
+      "hook": "Sales fell 29% in 2003 and debt spiked while unique bricks exploded past 13,000 SKUs. How do you pull a heritage manufacturer back from default?",
+      "board": [["DKK 1,931M", "2004 net loss"], ["13,000+", "Unique elements / SKUs"], ["DKK 505M", "2005 net profit"]],
+      "brief": "By 2003, LEGO's expansion into video games, clothing, publishing, television and theme parks — paired with an explosion of specialized brick shapes past 13,000 SKUs — pushed the company into crisis.\n\nIn the 2003 Annual Report, LEGO reported a pre-tax loss of DKK 1,498M and a net loss of DKK 935M after global sales fell ~29% versus 2002. In October 2004, Jørgen Vig Knudstorp took over as CEO. Including impairments and restructuring, 2004 ended with a DKK 1,931M net loss before the turnaround lifted 2005 back to a DKK 505M net profit.",
+      "exhibits": [
+        {
+          "title": "LEGO Group turnaround indicators (2003–2005)",
+          "columns": ["Measure", "Reported figure", "Context"],
+          "rows": [
+            ["2003 Net loss", "DKK 935M", "Pre-tax loss DKK 1,498M; sales ~29% below 2002"],
+            ["2004 Net loss", "DKK 1,931M", "Includes impairments & restructuring; toy sales DKK 6,704M"],
+            ["Active SKU complexity", "13,000+ SKUs / elements", "Heavy mold changeovers & retail clutter"],
+            ["Operating cost reduction", "DKK 1,523M (~20%)", "Workforce trimmed by ~1,000; pay freeze"],
+            ["LEGOLAND divestment", "70% stake sold (~$460M)", "Completed 2005 to address liquidity/debt"],
+            ["2005 Net profit", "DKK 505M", "Return to profitability after core reset"]
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "q": "Using the reported figures, what was the total net-income swing (in DKK million) between the 2004 bottom and the 2005 profit?",
+          "hint": "505 − (−1,931).",
+          "eval": { "type": "numeric", "answer": 2436, "tol": 0.01, "unit": "DKK million" },
+          "answer": "505 − (−1,931) = **DKK 2,436 million** positive net-income swing in a single year (partly reflecting one-off 2004 write-downs plus structural cost cuts)."
+        },
+        {
+          "q": "Why does doubling unique molded parts hurt a plastic-molding plant far more than a simple 2× inventory increase?",
+          "answer": "- Every unique brick requires a dedicated injection mold, storage bin, procurement line and changeover.\n- Set-up and changeover time cuts productive machine uptime (lower OEE).\n- Forecast error climbs sharply on low-volume specialty parts, creating dead stock while core bricks stock out.\n- New novelty lines cannibalised core sets instead of creating net-new demand."
+        },
+        {
+          "q": "Sequence Knudstorp's turnaround levers into Survival (Cash) → Complexity (Ops) → Core Growth.",
+          "answer": "- **Survival (Cash):** Divest non-core capital hogs (LEGOLAND 70% stake), cut ~20% of operating costs (DKK 1,523M), freeze pay and trim ~1,000 roles.\n- **Complexity (Ops):** Slash specialized SKUs back toward shared, reusable core brick elements and close excess manufacturing capacity (e.g., Lintthall, Switzerland).\n- **Core Growth:** Refocus design and retail shelf space on proven core platforms (Classic System bricks, DUPLO) with disciplined margin gates per new mold."
+        }
+      ],
+      "takeaways": [
+        "Product proliferation hides exponential operational costs in tooling, changeovers and forecast error.",
+        "When liquidity is threatened, stabilise cash and divest non-core assets before chasing top-line innovation.",
+        "Platform reuse (shared components across sets) creates creativity *without* operational bloat."
+      ],
+      "frameworks": ["abc", "smed", "workingcapital", "rootcause"],
+      "references": [
+        { "title": "LEGO Group Annual Reports (2003, 2004, 2005)", "url": "https://www.lego.com/en-us/aboutus/lego-group/annual-reports" }
+      ]
+    },
+    {
+      "id": "peloton-inventory-overhang",
+      "title": "When pandemic demand snaps back to earth",
+      "domain": "Demand forecasting",
+      "industry": "Connected Fitness",
+      "type": "Diagnostic",
+      "level": 2,
+      "minutes": 25,
+      "sourceType": "real",
+      "sourceNote": "Inventory reserve figures quoted directly from Peloton Interactive, Inc. FY2022 Form 10-K (SEC filing, period ended June 30, 2022).",
+      "hook": "Over $260M in documented FY2022 inventory reserves after rolling 12-month forecasts collided with post-lockdown demand.",
+      "board": [["$123.9M", "Excess apparel/accessories"], ["$85.9M", "Returned Bikes & Treads"], ["$51.2M", "Unused component parts"]],
+      "brief": "During COVID-19 lockdowns, Peloton saw surging home-fitness demand and scaled supply through contract manufacturers using rolling 12-month demand forecasts and non-cancellable component commitments.\n\nWhen consumers returned to gyms, demand reversed abruptly. In its FY2022 Form 10-K (ended June 30, 2022), Peloton recorded substantial inventory reserves across finished accessories, returned connected-fitness hardware, and obsolete component parts — recognising write-downs directly inside cost of revenue.",
+      "exhibits": [
+        {
+          "title": "Disclosed inventory reserves — Peloton FY2022 Form 10-K",
+          "columns": ["Inventory bucket", "Reserve ($M)", "Underlying driver"],
+          "rows": [
+            ["Excess accessories & apparel", "123.9", "Not expected to sell above carrying value"],
+            ["Returned Connected Fitness Products", "85.9", "Returned Bikes & Treads not expected to sell"],
+            ["Component parts", "51.2", "Estimated no future use after production pullback"]
+          ],
+          "note": "Source: Peloton Interactive FY2022 Form 10-K, SEC filing."
+        }
+      ],
+      "questions": [
+        {
+          "q": "What is the combined total (in $ million) of the three inventory reserve buckets disclosed above?",
+          "hint": "Sum 123.9 + 85.9 + 51.2.",
+          "eval": { "type": "numeric", "answer": 261.0, "tol": 0.01, "unit": "$M" },
+          "answer": "$123.9M + $85.9M + $51.2M = **$261.0 million** in inventory reserves across these three disclosed buckets."
+        },
+        {
+          "q": "Why do long, non-cancellable rolling 12-month commitments turn a demand error into a balance-sheet crisis?",
+          "answer": "They remove **volume flexibility** at the exact moment forecast uncertainty peaks. When end demand drops 30–50%, incoming supply keeps arriving for months — inflating warehouse fees, forcing lower-of-cost-or-NRV write-downs, hitting gross margins via cost of revenue, and triggering supplier settlement charges."
+        },
+        {
+          "q": "If you were running S&OP during a demand spike, what three guardrails would prevent repeating this overhang?",
+          "answer": "- **Separate structural from pull-forward demand:** Stress-test base, downside and mean-reversion scenarios rather than extrapolating peak growth.\n- **Flexible supply contracts:** Cap non-cancellable horizons; pay small option premiums for surge capacity instead of fixed take-or-pay commitments.\n- **Postponement & modular SKUs:** Hold generic sub-assemblies rather than finished apparel/accessory variants with high obsolescence risk."
+        }
+      ],
+      "takeaways": [
+        "Forecasts made during unusual demand spikes fail asymmetrically — over-committing fixed supply hurts far more than missing short-term upside.",
+        "Inventory write-downs hit gross margin directly when recognised inside cost of revenue.",
+        "Supply-contract flexibility is an operations strategy lever, not just a legal clause."
+      ],
+      "frameworks": ["workingcapital", "rop", "abc"],
+      "references": [
+        { "title": "Peloton Interactive, Inc. FY2022 Form 10-K (SEC)", "url": "https://www.sec.gov/" }
+      ]
+    },
+    {
+      "id": "nike-i2-forecast-failure",
+      "title": "$400M supply chain upgrade, $100M lost in one quarter",
+      "domain": "Demand forecasting",
+      "industry": "Footwear & Apparel",
+      "type": "Diagnostic",
+      "level": 2,
+      "minutes": 20,
+      "sourceType": "real",
+      "sourceNote": "Widely documented 2001 Nike–i2 Technologies supply chain software rollout incident.",
+      "hook": "The system over-ordered slow-moving shoes while starving top sellers — wiping ~20% off Nike's stock overnight.",
+      "board": [["$400M", "Supply chain IT overhaul"], ["$100M+", "Lost sales in one quarter"], ["~20%", "One-day stock drop"]],
+      "brief": "In 2000–2001, Nike rolled out a $400 million supply chain and ERP transformation including a demand-planning module from i2 Technologies.\n\nInstead of matching orders to demand, logic and data-synchronisation bugs caused the system to under-order high-demand models (such as Air Jordans) while over-ordering slower sellers (such as Air Garnett shoes). On February 27, 2001, Nike announced over $100 million in lost quarterly sales; its stock fell roughly 20% and i2's dropped over 22%.",
+      "exhibits": [
+        {
+          "title": "Documented event timeline & impact (2000–2001)",
+          "columns": ["Element", "Documented detail"],
+          "rows": [
+            ["Transformation budget", "~$400M multi-year ERP + SCM program"],
+            ["Quarterly sales shortfall", ">$100M lost sales (under-ordered winners, over-ordered slow SKUs)"],
+            ["Market reaction (Feb 27, 2001)", "Nike stock ~−20%; i2 Technologies stock >−22%"],
+            ["Architecture issue", "Demand-planning deployed before single SAP ERP backbone stabilised"]
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "q": "What percentage of the $400M transformation budget equals a single quarter's $100M lost sales (headline ratio)?",
+          "hint": "100 ÷ 400 × 100.",
+          "eval": { "type": "numeric", "answer": 25, "tol": 0.01, "unit": "%" },
+          "answer": "$100M ÷ $400M = **25%** of the entire program budget lost in *revenue* during just one quarter — before even counting excess-stock markdowns and shareholder lawsuits."
+        },
+        {
+          "q": "Identify the three root causes behind the software failure.",
+          "answer": "- **Wrong sequencing:** Deployed advanced demand-planning (i2) *before* cleaning and unifying the underlying ERP (SAP) master data.\n- **No human override / planner training:** Planners were not trained to audit, challenge or override anomalous automated orders.\n- **Compressed cutover without pilot/parallel run:** Launched aggressively without phased safety buffers or shadow runs against legacy orders."
+        },
+        {
+          "q": "Design a 3-gate rollout checklist before trusting an automated demand planner on live POs.",
+          "answer": "- **Gate 1 — Data foundation:** Single clean SKU/inventory/order table reconciled daily.\n- **Gate 2 — Shadow mode:** Run forecasts side-by-side with planners for 1–2 cycles; compare bias and WAPE.\n- **Gate 3 — Exception-based guardrails:** Auto-flag any PO deviating >±25% from historical run-rate for mandatory human sign-off."
+        }
+      ],
+      "takeaways": [
+        "Forecasting software amplifies master-data quality — dirty inputs create automated stockouts at scale.",
+        "Always stabilise the transactional backbone before layering predictive engines on top.",
+        "Human-in-the-loop exception checks catch catastrophic model errors before factory orders fire."
+      ],
+      "frameworks": ["rootcause", "rop", "workingcapital"],
+      "references": [
+        { "title": "CIO — Nike's $400M Supply Chain Lessons (2001 incident)", "url": "https://www.cio.com/" },
+        { "title": "Henrico Dolfing — Nike & i2 Project Failure Case Summary", "url": "https://www.henricodolfing.ch/" }
+      ]
+    },
+    {
+      "id": "zara-agile-supply-chain",
+      "title": "Why Inditex flies clothes to hold less stock",
+      "domain": "Inventory management",
+      "industry": "Apparel & Retail",
+      "type": "Decision",
+      "level": 2,
+      "minutes": 25,
+      "sourceType": "research",
+      "sourceNote": "Research-based adapted case synthesising public Inditex/Zara supply-chain literature and reporting. Clearly separated practice assumptions used in Q2.",
+      "hook": "Fast freight and nearby factories look expensive per garment — until you price the markdowns they prevent.",
+      "board": [["~2 weeks", "Restock / agile design loop"], ["2× / week", "Fixed store deliveries"], ["24–72 h", "Hub-to-store transit"]],
+      "brief": "Traditional apparel retailers commit large orders to distant low-cost factories ~6 months before a season starts. When trends shift, stores either stock out of winners or heavily mark down slow sellers.\n\nInditex (Zara) operates a fundamentally different loop: fashion-sensitive items are sourced closer to its Spanish hubs (Spain, Portugal, Turkey, North Africa), small batches ship twice weekly on fixed schedules, and store managers feed real-time demand signals back twice a week — shrinking modified/restock lead times to ~2 weeks (completely new designs ~4–5 weeks).",
+      "exhibits": [
+        {
+          "title": "Reported transit & replenishment parameters (Inditex / Zara model)",
+          "columns": ["Region / Loop", "Typical time", "Logistics mode"],
+          "rows": [
+            ["Modified / restock lead time", "~10–15 days (~2 weeks)", "Proximity sourcing"],
+            ["Traditional apparel benchmark", "~6 months", "Long-range seasonal buy"],
+            ["Europe stores (from Spain hubs)", "24–36 hours", "Truck"],
+            ["US stores (from Spain hubs)", "~48 hours", "Air + ground"],
+            ["Asia stores (from Spain hubs)", "48–72 hours", "Air cargo"]
+          ],
+          "note": "Synthesised from public Inditex supply-chain studies; shipping accuracy historically cited around ~98.9%."
+        }
+      ],
+      "questions": [
+        {
+          "q": "Why does Zara tolerate higher unit manufacturing and air-freight costs compared to sourcing 100% from far-off factories?",
+          "answer": "It optimises **total landed profit**, not unit FOB cost. Short lead times and small batches let Zara produce more of what is already selling and stop what isn't — drastically lowering end-of-season **markdowns and dead-stock write-offs** while keeping full-price sell-through high."
+        },
+        {
+          "q": "Practice assumption: Compare two strategies on 10,000 jackets priced at ₹4,000 (cost ₹1,600 offshored vs ₹1,950 agile). Offshored requires 40% to be marked down 50% (sold at ₹2,000). Agile sells 90% full price and marks down only 10% by 50%. Which makes more gross margin per jacket?",
+          "hint": "Compute average realised price minus unit cost for both.",
+          "eval": { "type": "numeric", "answer": 1850, "tol": 0.01, "unit": "₹/jacket (agile)" },
+          "answer": "**Practice assumption calculation:**\n- **Offshored:** Avg price = (0.6 × ₹4,000) + (0.4 × ₹2,000) = ₹3,200. Gross margin = ₹3,200 − ₹1,600 = **₹1,600/jacket**.\n- **Agile:** Avg price = (0.9 × ₹4,000) + (0.1 × ₹2,000) = ₹3,800. Gross margin = ₹3,800 − ₹1,950 = **₹1,850/jacket** (+₹250/jacket higher despite costing ₹350 more to make!)."
+        },
+        {
+          "q": "Should Zara use proximity sourcing for basic white T-shirts as well as trend-sensitive jackets?",
+          "answer": "No — apply **segment-by-predictability** (Fisher's framework). Stable, predictable basics belong in **efficient, low-cost distant factories**; volatile, trend-sensitive fashion belongs in **responsive, nearby capacity**."
+        }
+      ],
+      "takeaways": [
+        "Match supply chain design to demand uncertainty: efficient for predictable basics, responsive for volatile hits.",
+        "Higher freight and unit labor can *increase* margin if they eliminate heavy markdowns.",
+        "Fixed, frequent replenishment cadences (2×/week) smooth warehouse workload and clear cluttered backrooms."
+      ],
+      "frameworks": ["workingcapital", "unitecon", "abc"],
+      "references": [
+        { "title": "Inditex Annual Reports & Public Supply Chain Overview", "url": "https://www.inditex.com/" },
+        { "title": "Public research synthesis on agile apparel replenishment & RFID accuracy" }
+      ]
+    },
+    {
+      "id": "ever-given-suez-disruption",
+      "title": "Six days that froze $9.6B a day in global trade",
+      "domain": "Supply chain",
+      "industry": "Maritime & Logistics",
+      "type": "Estimation",
+      "level": 1,
+      "minutes": 20,
+      "sourceType": "real",
+      "sourceNote": "Suez Canal Authority (SCA) and Lloyd's List Intelligence figures from the March 2021 Ever Given grounding.",
+      "hook": "One 400-meter ship wedged diagonally across a single chokepoint backed up ~370 vessels.",
+      "board": [["6d 7h", "Canal blockage duration"], ["369–372", "Peak queued vessels"], ["~$9.6B/day", "Halted trade value"]],
+      "brief": "On March 23, 2021, the 20,000-TEU container ship *Ever Given* ran aground diagonally across the southern section of the Suez Canal during high winds and dust. For 6 days and 7 hours, no vessels could transit the vital Asia–Europe maritime artery.\n\nAccording to *Lloyd's List Intelligence* and the Suez Canal Authority, the queue peaked at 369–372 ships (with over 400 vessels impacted overall). Once refloated on March 29, clearing the backlog took roughly 4 days.",
+      "exhibits": [
+        {
+          "title": "Ever Given blockage facts (March 2021)",
+          "columns": ["Metric", "Reported figure", "Source"],
+          "rows": [
+            ["Vessel size", "400 m length · 20,000 TEU", "Maritime disclosures"],
+            ["Blockage duration", "6 days, 7 hours (Mar 23–29)", "SCA / Maritime logs"],
+            ["Estimated halted trade", "~$9.6 billion/day (~$400M/hr)", "Lloyd's List"],
+            ["Peak waiting queue", "369–372 vessels", "Lloyd's List / SCA"],
+            ["Backlog clearance time", "~4 days after refloating", "SCA estimates"]
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "q": "Using Lloyd's List's ~$9.6 billion/day estimate over 6.29 days (6 days, 7 hours), approximately how many $ billions of trade flow were delayed?",
+          "hint": "Multiply 9.6 × (6 + 7/24).",
+          "eval": { "type": "numeric", "answer": 60.4, "tol": 0.03, "unit": "$B" },
+          "answer": "9.6 × 6.2917 ≈ **$60.4 billion** of cargo flow held up during the blockage window (note: delayed, not permanently destroyed)."
+        },
+        {
+          "q": "Why does a 6-day canal closure disrupt European factory and port schedules for *weeks* afterward, not just 6 days?",
+          "answer": "- **Arrival bunching:** ~370 vessels arrive at destination ports tightly compressed rather than smoothly spaced, overwhelming berth, crane and drayage capacity.\n- **Equipment dislocation:** Empty containers sit in the wrong hemisphere, delaying return export legs.\n- **Bullwhip amplification:** Panic double-ordering upstream compounds queues long after the canal itself clears."
+        },
+        {
+          "q": "As a supply chain head shipping Asian components to Europe, evaluate rerouting via the Cape of Good Hope vs waiting.",
+          "answer": "- **Wait in queue:** Saves extra fuel/voyage days *if* refloating is fast, but exposes the firm to unbounded tail risk.\n- **Reroute via Cape:** Adds distance, fuel cost and predictable transit delay — rational for time-critical SKUs once queue clearance exceeds the detour delta.\n- **Structural fix:** Maintain multi-route/air-bridge contingencies and strategic safety stock for single-chokepoint critical parts."
+        }
+      ],
+      "takeaways": [
+        "Queueing shockwaves last far longer than the triggering outage because of arrival bunching.",
+        "Network efficiency built around a single geographic chokepoint carries hidden tail risk.",
+        "Measure disruption risk in *days of recovery*, not just duration of the blockage."
+      ],
+      "frameworks": ["network", "rop", "littles"],
+      "references": [
+        { "title": "Lloyd's List — Suez Canal Blockage & Backlog Analysis (2021)", "url": "https://www.lloydslist.com/" },
+        { "title": "Suez Canal Authority Official Incident Updates (2021)" }
+      ]
+    },
+    {
+      "id": "boeing-787-outsourcing",
+      "title": "Outsourcing 70% of an aircraft — and paying billions more",
+      "domain": "Procurement",
+      "industry": "Aerospace",
+      "type": "Decision",
+      "level": 3,
+      "minutes": 30,
+      "sourceType": "real",
+      "sourceNote": "Public aerospace program disclosures, regulatory context and industry reporting on the Boeing 787 Dreamliner rollout.",
+      "hook": "Risk-sharing Tier-1 outsourcing promised faster launches and a ~$6B budget. Instead: 40-month delivery delay and $20–32B+ overruns.",
+      "board": [["65–70%", "Design & build outsourced"], ["40 mo", "First delivery delay"], ["$20–32B+", "vs ~$6B initial estimate"]],
+      "brief": "Historically, Boeing kept ~50–70% of aircraft design and manufacturing inside its walls. For the 787 Dreamliner, it inverted the model — outsourcing roughly 65–70% of design, engineering and manufacturing to global Tier-1 'risk-sharing' partners under build-to-performance contracts, delegating Tier-2/3 supplier oversight to them.\n\nWhen major pre-assembled composite fuselage and wing barrels arrived in Everett, parts failed to fit cleanly and sub-tier fastener shortages stalled assembly. First flight slipped 26 months and first commercial delivery slipped 40 months, forcing Boeing to spend billions buying back troubled partners like Vought's Global Aeronautica stake.",
+      "exhibits": [
+        {
+          "title": "Boeing 787 original plan vs documented reality",
+          "columns": ["Dimension", "Original target", "Documented outcome"],
+          "rows": [
+            ["Outsourced share", "65–70% (3-tier model)", "Loss of sub-tier visibility & fit control"],
+            ["First flight delay", "On schedule", "Delayed ~26 months"],
+            ["First commercial delivery", "On schedule", "Delayed ~40 months"],
+            ["Estimated dev cost", "~$6 billion", "Ballooned past $20–32B+"],
+            ["Corrective action", "Asset-light model", "Bought back struggling Tier-1 assets"]
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "q": "Using the conservative low end ($20B) vs the ~$6B original estimate, what percentage cost overrun occurred?",
+          "hint": "(20 − 6) ÷ 6 × 100.",
+          "eval": { "type": "numeric", "answer": 233.3, "tol": 0.03, "unit": "%" },
+          "answer": "(20 − 6) ÷ 6 ≈ **+233% overrun** (and over +430% if compared to $32B) — before counting customer late-delivery penalties."
+        },
+        {
+          "q": "Why did 'build-to-performance' risk-sharing contracts fail to shield Boeing from financial risk?",
+          "answer": "In tightly integrated products (integral architecture), **integration risk cannot be outsourced**. When one Tier-1 barrel misses tolerances or a Tier-3 fastener runs short, the *entire aircraft* stalls at final assembly. Boeing remained the single party legally and financially accountable to airlines."
+        },
+        {
+          "q": "Which parts of a complex product should remain strictly in-house vs outsourced?",
+          "answer": "- **Keep in-house:** Core system architecture, interface tolerances, critical IP, final integration and end-to-end Tier-2/3 visibility on bottlenecks.\n- **Outsource selectively:** Modular, standardised components with mature, financially capable suppliers and clear multi-source options."
+        }
+      ],
+      "takeaways": [
+        "Never confuse delegating tasks with delegating accountability — integration risk always snaps back to the OEM.",
+        "Assess Tier-2 and Tier-3 readiness, not just the logo on the Tier-1 contract.",
+        "Outsourcing works best on modular interfaces, worst on deeply coupled novel architectures."
+      ],
+      "frameworks": ["makebuy", "rootcause", "network"],
+      "references": [
+        { "title": "Boeing SEC Filings & Aerospace Industry Reviews (787 Program)", "url": "https://www.sec.gov/" },
+        { "title": "Forbes — Boeing 787 Outsourcing Supply Chain Analysis", "url": "https://www.forbes.com/" }
+      ]
+    },
+    {
+      "id": "nestle-maggi-recall-2015",
+      "title": "Recalling 38,000 tonnes of India's flagship noodle",
+      "domain": "Quality management",
+      "industry": "FMCG",
+      "type": "Decision",
+      "level": 2,
+      "minutes": 25,
+      "sourceType": "real",
+      "sourceNote": "FSSAI June 5, 2015 order, Nestlé India disclosures, Bombay High Court directive, and Indian financial press reporting.",
+      "hook": "A sudden regulatory ban wiped out ~30% of Nestlé India's topline overnight and triggered its first quarterly loss in over 15 years.",
+      "board": [["37–38k t", "Noodles recalled & destroyed"], ["₹320 Cr+", "Direct recall/destruction cost"], ["~60%", "Market share reclaimed in <1 yr"]],
+      "brief": "In May–June 2015, Uttar Pradesh FDA samples followed by an FSSAI nationwide order (June 5, 2015) flagged elevated lead in certain Maggi samples (above 2.5 ppm), misleading 'No added MSG' labeling, and an unapproved Oats Masala variant — ordering a recall of all nine approved variants.\n\nMaggi represented roughly 30% of Nestlé India's revenue. The company recalled and safely destroyed ~37,000–38,000 tonnes of noodles (direct cost >₹320 crore; overall hit ₹450–500 crore), posting a ₹64.40 crore Q2 2015 standalone net loss. After the Bombay High Court overturned the ban in August 2015, fresh accredited lab tests cleared 100% of samples, enabling a November 2015 relaunch that reclaimed ~60% market share within a year.",
+      "exhibits": [
+        {
+          "title": "2015 Nestlé Maggi crisis — documented figures",
+          "columns": ["Metric", "Reported figure"],
+          "rows": [
+            ["Stock recalled & destroyed", "~37,000–38,000 tonnes"],
+            ["Direct recall/destruction cost", "₹320 crore+"],
+            ["Estimated total financial hit", "₹450–500 crore"],
+            ["Q2 2015 standalone net profit", "−₹64.40 crore (vs ₹287–311 Cr prior year)"],
+            ["FY2015 annual net profit", "₹563 crore (down from ₹1,185 Cr in 2014)"],
+            ["Post-relaunch market share", "~60% reclaimed within <1 year"]
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "q": "Using ₹563 Cr (FY2015) vs ₹1,185 Cr (FY2014), by what percentage did Nestlé India's annual net profit decline?",
+          "hint": "(1,185 − 563) ÷ 1,185 × 100.",
+          "eval": { "type": "numeric", "answer": 52.5, "tol": 0.02, "unit": "%" },
+          "answer": "(1,185 − 563) ÷ 1,185 ≈ **52.5% drop** in full-year net profit."
+        },
+        {
+          "q": "Reverse logistics at 38,000 tonnes across India is an enormous operational challenge. What are its four critical steps?",
+          "answer": "- **Stop-sale & batch quarantine** immediately across distributors and modern trade to protect consumers.\n- **Reverse pick-up & chain-of-custody tracking** so recalled stock cannot re-enter grey markets.\n- **Verified, compliant destruction** (e.g., high-temperature industrial incineration) with disposal certificates.\n- **Pipeline refill audit** so fresh post-clearance batches never mix with legacy stock."
+        },
+        {
+          "q": "Beyond lab safety, what operational/compliance gap did the FSSAI order reveal regarding new variants?",
+          "answer": "Launching *Maggi Oats Masala Noodles* without formal prior risk assessment and product approval showed a **regulatory-gate gap inside NPD (new product development)**. Quality management covers labeling accuracy and statutory pre-approvals just as strictly as lab PPM readings."
+        }
+      ],
+      "takeaways": [
+        "Reverse logistics capability is part of core quality resilience for any distributed FMCG brand.",
+        "Quality & regulatory compliance gates must be hard-stops before every SKU launch and label print.",
+        "Transparent third-party testing plus emotional trust-building accelerates recovery after a recall."
+      ],
+      "frameworks": ["quality", "rootcause", "process"],
+      "references": [
+        { "title": "FSSAI Order (June 5, 2015) & Public Regulatory Archive", "url": "https://www.fssai.gov.in/" },
+        { "title": "Nestlé India Official Maggi Statements & 2015 Disclosures", "url": "https://www.nestle.in/" }
+      ]
+    },
+    {
+      "id": "amul-dairy-cold-chain",
+      "title": "Moving 30M+ litres of perishable milk every day",
+      "domain": "FMCG operations",
+      "industry": "Dairy & Food",
+      "type": "Diagnostic",
+      "level": 2,
+      "minutes": 25,
+      "sourceType": "real",
+      "sourceNote": "GCMMF/Amul turnover, procurement and network figures from public cooperative disclosures and rating agency reports (CARE / India Ratings).",
+      "hook": "How does a cooperative aggregate ultra-perishable milk from 3.6 million farmers and return ~80% of every consumer rupee back to them?",
+      "board": [["3.6M", "Farmer members"], ["300–350L L", "Litres procured/day (lakh)"], ["~80%", "Rupee returned to farmers"]],
+      "brief": "Raw milk spoils within hours without rapid testing and chilling. The Gujarat Co-operative Milk Marketing Federation (GCMMF / Amul) coordinates a three-tier 'Anand Pattern' cooperative linking ~3.6 million dairy farmers across ~18,600 village cooperative societies and 18 district unions.\n\nThe network procures an average of 300–350 lakh litres per day (30–35 million litres/day), operates ~50 million litres/day of combined processing capacity, generates ₹65,911 crore in GCMMF annual sales turnover (brand group ~₹90,000 crore), and consistently returns roughly 80% of every consumer rupee to farmers.",
+      "exhibits": [
+        {
+          "title": "Amul / GCMMF cooperative scale (public disclosures)",
+          "columns": ["Metric", "Reported figure"],
+          "rows": [
+            ["GCMMF annual sales turnover", "₹65,911 crore (+11% YoY)"],
+            ["Amul brand group turnover", "~₹90,000 crore (unduplicated)"],
+            ["Daily milk procurement", "300–350 lakh litres/day (30–35 MLPD)"],
+            ["Processing capacity", "~50 million litres/day (MLPD)"],
+            ["Network structure", "18 district unions · ~18,600 village societies · ~3.6M farmers"],
+            ["Return to farmers", "~80% of every consumer rupee"]
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "q": "Taking the midpoint of daily procurement (32.5 MLPD) against ~50 MLPD combined processing capacity, what is the average capacity utilisation in %?",
+          "hint": "32.5 ÷ 50 × 100.",
+          "eval": { "type": "numeric", "answer": 65, "tol": 0.02, "unit": "%" },
+          "answer": "32.5 ÷ 50 = **65% average utilisation** — deliberately leaving buffer headroom for flush-season (winter) milk surges, which would otherwise spoil!"
+        },
+        {
+          "q": "Why does GCMMF keep ~35% buffer processing capacity rather than running plants at 95% year-round?",
+          "answer": "Milk supply is **biologically seasonal** (winter flush vs summer lean), and raw milk cannot simply be warehoused. Spare drying/processing capacity converts peak liquid surges into storable products (milk powder, butter, ghee, cheese), protecting farmers from distress dumping."
+        },
+        {
+          "q": "Identify two operational innovations that prevent middlemen spoilage and price disputes at village scale.",
+          "answer": "- **Village-level automated fat/SNF testing & instant payment:** Removes quality ambiguity and guarantees fair pricing.\n- **Bulk milk coolers (BMCs) + insulated tanker milk runs:** Rapidly drops temperature at source, preserving freshness across 18,600 collection points.\n- **Three-tier federation:** Separates local aggregation (village), processing (district union) and national branding/distribution (GCMMF)."
+        }
+      ],
+      "takeaways": [
+        "Perishable agricultural networks must size buffer capacity to seasonal peak supply, not average daily flow.",
+        "Standardised, transparent quality testing at the first collection node eliminates friction across millions of suppliers.",
+        "Converting perishable peak surplus into shelf-stable SKUs turns seasonality from waste into inventory balance."
+      ],
+      "frameworks": ["capacity", "network", "quality"],
+      "references": [
+        { "title": "CARE Ratings & India Ratings — GCMMF Reports", "url": "https://www.careratings.com/" },
+        { "title": "Dairy News / Economic Times — GCMMF Annual Results Disclosures" }
+      ]
+    },
+    {
+      "id": "amazon-kiva-warehouse",
+      "title": "From 75-minute picking to 15-minute click-to-ship",
+      "domain": "Warehouse management",
+      "industry": "E-commerce & Logistics",
+      "type": "Decision",
+      "level": 2,
+      "minutes": 20,
+      "sourceType": "real",
+      "sourceNote": "Amazon 2012 Kiva Systems SEC/announcement data ($775M) and Deutsche Bank analyst efficiency benchmarks.",
+      "hook": "Flipping the warehouse from 'person-to-goods' to 'goods-to-person' saved hours of walking and locked out competitors.",
+      "board": [["$775M", "2012 Kiva acquisition"], ["60–75 → 15m", "Click-to-ship cycle"], ["~20%", "Operating cost reduction"]],
+      "brief": "On March 19, 2012, Amazon acquired warehouse robotics pioneer Kiva Systems for $775 million in cash (later rebranded Amazon Robotics in 2015), and phased out third-party contracts with rival retailers.\n\nInstead of workers walking miles down wide aisles searching for items, autonomous Kiva units slide beneath mobile shelving pods and carry entire shelves straight to stationary pickers. Analyst reporting (Deutsche Bank) documented click-to-ship times falling from ~60–75 minutes down to ~15 minutes alongside roughly 20% fulfillment-center operating cost savings and denser storage layouts.",
+      "exhibits": [
+        {
+          "title": "Documented warehouse shift (traditional vs Kiva goods-to-person)",
+          "columns": ["Metric", "Traditional manual pick", "With Kiva robotics"],
+          "rows": [
+            ["Click-to-ship cycle", "60–75 minutes", "~15 minutes"],
+            ["Travel pattern", "Person walks to shelf", "Robot brings shelf pod to person"],
+            ["Fulfillment opex impact", "Baseline", "~20% reduction (est.)"],
+            ["Storage density", "Wide human aisles", "Tighter pod grid = higher density"]
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "q": "Using the midpoint of the old click-to-ship range (67.5 min) vs 15 min, what percentage reduction in cycle time was achieved?",
+          "hint": "(67.5 − 15) ÷ 67.5 × 100.",
+          "eval": { "type": "numeric", "answer": 77.8, "tol": 0.02, "unit": "%" },
+          "answer": "(67.5 − 15) ÷ 67.5 ≈ **77.8% reduction** in click-to-ship time."
+        },
+        {
+          "q": "Why was *stopping external sales* of Kiva robots to rivals strategically important beyond internal cost savings?",
+          "answer": "It converted a purchasable vendor tool into a **proprietary operational moat**. Competitors such as Gap, Walgreens and Staples lost access to the exact automation platform required to match Amazon's same-day/next-day promise."
+        },
+        {
+          "q": "Where does goods-to-person automation *fail* to pay back?",
+          "answer": "- Very low order volumes where fixed robotics CapEx spreads over too few picks.\n- Oversized, irregular or heavy pallet loads that cannot ride standard shelving pods.\n- Unpredictable short-term leases or pop-up warehouses without multi-year payback horizons."
+        }
+      ],
+      "takeaways": [
+        "In manual warehouses, travel time is pure waste — eliminate walking before speeding up hand motions.",
+        "Higher storage density lowers real-estate cost per SKU alongside faster pick throughput.",
+        "Vertical integration of a breakthrough ops tool can turn efficiency into competitive advantage."
+      ],
+      "frameworks": ["process", "capacity", "littles"],
+      "references": [
+        { "title": "Amazon SEC Filing / 2012 Kiva Systems Acquisition Announcement", "url": "https://www.sec.gov/" },
+        { "title": "PitchBook / Deutsche Bank Robotics Cost Analysis" }
+      ]
+    },
+    {
+      "id": "southwest-2022-meltdown",
+      "title": "16,900 cancelled flights and a $140M DOT penalty",
+      "domain": "Capacity planning",
+      "industry": "Aviation",
+      "type": "Diagnostic",
+      "level": 3,
+      "minutes": 30,
+      "sourceType": "real",
+      "sourceNote": "U.S. Department of Transportation (DOT) enforcement announcements, Air Travel Consumer Report data, and public financial disclosures.",
+      "hook": "Every major airline faced Winter Storm Elliott. Why did Southwest collapse for 10 days while peers recovered in 48 hours?",
+      "board": [["16,900", "Cancelled flights (Dec 2022)"], ["~2M", "Passengers stranded"], ["$1.1–1.2B", "Pre-tax financial loss"]],
+      "brief": "During Winter Storm Elliott (December 21–30, 2022), Southwest Airlines cancelled roughly 16,900 flights and stranded an estimated 2 million passengers — generating over half (51.7%) of nearly 17,000 U.S. airline consumer complaints logged for December 2022.\n\nUnlike hub-and-spoke carriers, Southwest operates a tightly coupled point-to-point network that relies heavily on real-time crew re-pairing. Its legacy crew-scheduling software (*SkySolver*) broke down under cascading disruptions, leaving pilots and aircraft stranded in different cities. Total pre-tax hit reached ~$1.1–1.2B (including >$600M passenger refunds/reimbursements), followed by a historic $140M DOT civil penalty in December 2023.",
+      "exhibits": [
+        {
+          "title": "Southwest December 2022 disruption — documented impact",
+          "columns": ["Metric", "Reported figure"],
+          "rows": [
+            ["Cancelled flights (Dec 21–30)", "~16,900"],
+            ["Stranded passengers", "~2 million"],
+            ["Share of DOT Dec 2022 complaints", "51.7% (of ~17,000 total)"],
+            ["Passenger refunds & reimbursements", ">$600 million"],
+            ["Total pre-tax financial loss", "$1.1B – $1.2B (Q4 2022–Q1 2023)"],
+            ["DOT Civil Penalty (Dec 2023)", "$140M ($35M cash, $90M voucher system, credit)"]
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "q": "Using 16,900 cancelled flights over 10 days, what was the average number of cancellations *per day*?",
+          "hint": "16,900 ÷ 10.",
+          "eval": { "type": "numeric", "answer": 1690, "tol": 0.01, "unit": "flights/day" },
+          "answer": "16,900 ÷ 10 = **1,690 cancelled flights/day** on average across the peak holiday period."
+        },
+        {
+          "q": "Why does a point-to-point network recover *worse* than a hub-and-spoke network once crew-tracking software fails?",
+          "answer": "In a **point-to-point** network, crews and planes daisy-chain across dozens of cities with few reserve bases. Once a storm breaks pairings, manual phone scheduling cannot track hundreds of scattered crews simultaneously — forcing a **deliberate full network reset** (cancelling thousands of flights) just to re-synchronise aircraft and legal crew hours."
+        },
+        {
+          "q": "Compare the ~$1.1–1.2B total meltdown cost to preventive IT modernisation. What resilience KPIs should leadership track?",
+          "answer": "- **Time-to-recover (TTR)** from a 20% hub/weather disruption in stress tests.\n- **Automated crew re-pairing latency** (minutes vs manual phone queues).\n- **Reserve crew ratio** and geographic positioning during peak holiday demand.\n- **Deferred IT technical debt** flagged as a board-level operational continuity risk."
+        }
+      ],
+      "takeaways": [
+        "Operating lean without recovery slack works on calm days and fails catastrophically in tail events.",
+        "Under-investing in core scheduling software creates hidden balance-sheet liabilities larger than CapEx savings.",
+        "Network topology dictates how disruptions propagate — always stress-test your *recovery* algorithm, not just peak schedule."
+      ],
+      "frameworks": ["capacity", "network", "rootcause"],
+      "references": [
+        { "title": "U.S. Department of Transportation — $140M Southwest Enforcement Notice (Dec 2023)", "url": "https://www.transportation.gov/" },
+        { "title": "DOT Air Travel Consumer Report (December 2022)" }
+      ]
+    },
+    {
+      "id": "indigo-turnaround-cask",
+      "title": "Why 20 minutes on the ground wins Indian aviation",
+      "domain": "Cost optimisation",
+      "industry": "Aviation",
+      "type": "Estimation",
+      "level": 2,
+      "minutes": 20,
+      "sourceType": "research",
+      "sourceNote": "Research-based adapted case drawing on IndiGo public operating metrics and business school literature; Q2 uses clearly labelled practice assumptions.",
+      "hook": "Every extra hour a leased aircraft sits at a gate spreads fixed ownership costs across fewer seats. Rapid turnarounds change unit economics.",
+      "board": [["20–25 min", "IndiGo turnaround target"], ["11–13 h/d", "Daily aircraft utilisation"], ["45 min", "Typical industry turnaround"]],
+      "brief": "IndiGo (InterGlobe Aviation) built India's largest airline around relentless cost-per-available-seat-kilometre (CASK) discipline: a single-family Airbus narrowbody fleet, point-to-point routes, disciplined ground handling, and rapid 20–25 minute gate turnarounds (versus an industry norm near 45 minutes).\n\nThat ground speed pushes aircraft utilisation to roughly 11–13 hours/day (versus ~8–10 hours for typical peers) — spreading fixed aircraft lease, ownership and baseline overhead costs across more flying segments per day.",
+      "exhibits": [
+        {
+          "title": "IndiGo operating benchmarks vs typical peer norm",
+          "columns": ["Lever", "IndiGo model", "Typical industry norm"],
+          "rows": [
+            ["Ground turnaround time", "20–25 minutes", "~45 minutes"],
+            ["Aircraft utilisation", "11–13 hours / day", "8–10 hours / day"],
+            ["Fleet architecture", "Single-family Airbus narrowbodies", "Mixed fleets (higher spares/training)"],
+            ["Cost metric tracked", "CASK (fuel & ex-fuel ex-forex)", "Same KPI, higher baseline"]
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "q": "Practice assumption: An aircraft operates 6 flights/day. Cutting turnaround from 45 min to 25 min saves how many total gate minutes per aircraft per day?",
+          "hint": "5 turnarounds × 20 minutes (between 6 flights there are 5 turns — or 6 if returning for next morning).",
+          "eval": { "type": "numeric", "answer": 100, "tol": 0.05, "tolAbs": 20, "unit": "minutes" },
+          "answer": "Practice assumption: Between 6 consecutive sectors there are **5 turnarounds** × (45 − 25) = **100 minutes saved/day** (~1.67 hours — enough for an extra short-haul sector every single day! Note: counting 6 full turns gives 120 minutes.)"
+        },
+        {
+          "q": "Explain how *fleet commonality* lowers CASK across maintenance, spares and crew.",
+          "answer": "- **Maintenance & tooling:** Mechanics train on one aircraft family instead of multiple certifications.\n- **Spare parts inventory:** Fewer unique rotable SKUs reduce working capital and AOG (aircraft on ground) risk.\n- **Crew swap flexibility:** Any available pilot/cabin crew can cover any disrupted flight inside the same family."
+        },
+        {
+          "q": "What operational risks can push CASK *up* even when ground turnarounds stay fast?",
+          "answer": "External shocks outside gate speed — such as fuel spikes, rupee depreciation on USD-denominated leases, engine groundings (e.g., GTF inspections forcing wet/damp leases), and stricter pilot rest/rostering rules — all raise CASK ex-fuel or total CASK."
+        }
+      ],
+      "takeaways": [
+        "Asset utilisation converts fixed lease costs into lower unit cost per seat-kilometre.",
+        "Standardisation (single fleet) multiplies operational flexibility during disruptions.",
+        "Separate controllable cost levers (turnaround, fleet) from external volatility (FX, fuel) in CASK tracking."
+      ],
+      "frameworks": ["unitecon", "smed", "capacity"],
+      "references": [
+        { "title": "InterGlobe Aviation (IndiGo) Annual Reports & Operating Metrics" },
+        { "title": "HBS / Economic Times Public Coverage of IndiGo Turnaround Model" }
+      ]
+    },
+    {
+      "id": "ford-semiconductor-jit",
+      "title": "1.1 million cars unbuilt for a $2 chip",
+      "domain": "Supply chain",
+      "industry": "Automotive",
+      "type": "Diagnostic",
+      "level": 2,
+      "minutes": 25,
+      "sourceType": "real",
+      "sourceNote": "Ford Motor Company 2021 earnings disclosures and FY2021 Form 10-K SEC filing.",
+      "hook": "Lean Just-in-Time cut inventory cost for decades — until a semiconductor bottleneck cost Ford ~$2.5B in Adjusted EBIT in one year.",
+      "board": [["~1.1M", "Wholesale vehicles lost (2021)"], ["~$2.5B", "Adj. EBIT impact"], ["~$3.0B", "Adj. FCF impact"]],
+      "brief": "In 2020, automakers slashed semiconductor orders expecting a prolonged pandemic slump while consumer electronics surged and claimed foundry capacity. When car demand rebounded sharply, automotive chips (often mature legacy nodes costing only a few dollars) became impossible to source quickly.\n\nFord disclosed that the 2021 global semiconductor shortage reduced wholesale production by roughly 1.1 million vehicles, creating an adverse impact of ~$2.5B on Adjusted EBIT and ~$3.0B on Adjusted Free Cash Flow (even as high vehicle pricing kept overall FY2021 Adjusted EBIT strong at $10B).",
+      "exhibits": [
+        {
+          "title": "Ford Motor Company — 2021 semiconductor shortage impact",
+          "columns": ["Metric", "Disclosed figure", "Note"],
+          "rows": [
+            ["Lost wholesale volume", "~1.1 million units", "Full year 2021"],
+            ["Adjusted EBIT impact", "~−$2.5 billion", "Net of recovery actions"],
+            ["Adjusted FCF impact", "~−$3.0 billion", "Working capital & lost volume"],
+            ["Total FY21 Adj. EBIT", "$10.0 billion", "Offset by strong pricing/mix"]
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "q": "Using ~$2.5B lost Adjusted EBIT across ~1.1M lost vehicles, roughly how much Adjusted EBIT was lost *per vehicle*?",
+          "hint": "2,500,000,000 ÷ 1,100,000.",
+          "eval": { "type": "numeric", "answer": 2273, "tol": 0.03, "unit": "$/vehicle" },
+          "answer": "$2,500M ÷ 1.1M ≈ **$2,273 of Adjusted EBIT per missing vehicle** — often stalled by microcontrollers worth only a few dollars."
+        },
+        {
+          "q": "Why should inventory policy *not* value safety stock solely by a part's unit purchase price?",
+          "answer": "ABC value-based rules misclassify cheap-but-critical parts (a '$2 chip') as Class C. **Criticality / downtime cost** matters far more than unit price: holding a 60-day buffer of a low-cost chip costs pennies in carrying charge while preventing $2,000+ of lost vehicle contribution per stalled build."
+        },
+        {
+          "q": "Compare three structural fixes automakers adopted after 2021: Just-in-Case buffers, direct foundry contracts, and chip consolidation.",
+          "answer": "- **Selective JIC buffers:** Hold weeks of safety stock specifically on long-lead single-source electronics (not heavy sheet metal).\n- **Direct Tier-2/foundry relationships:** Bypass blind spots created by relying solely on Tier-1 module suppliers.\n- **Platform chip consolidation:** Standardise fewer microcontroller SKUs across vehicles to boost buying leverage and foundry flexibility."
+        }
+      ],
+      "takeaways": [
+        "Apply *both* ABC (spend value) and **VED** (Vital / Essential / Desirable criticality) to safety stock.",
+        "Pure Just-in-Time assumes reliable replenishment lead times — when lead times spike, buffers become insurance.",
+        "Low unit cost does not mean low supply risk."
+      ],
+      "frameworks": ["abc", "rop", "network"],
+      "references": [
+        { "title": "Ford Motor Company FY2021 Form 10-K (SEC)", "url": "https://www.sec.gov/" },
+        { "title": "Ford FY2021 Full-Year Earnings Release" }
+      ]
+    },
+    {
+      "id": "aravind-eye-care-flow",
+      "title": "1,500+ surgeries per surgeon — and half are free",
+      "domain": "Operational strategy",
+      "industry": "Healthcare",
+      "type": "Diagnostic",
+      "level": 2,
+      "minutes": 25,
+      "sourceType": "real",
+      "sourceNote": "Aravind Eye Care System public disclosures, NIH/PMC operational studies, and Bridgespan/McKinsey healthcare profiles.",
+      "hook": "Standardising non-surgical prep on a twin-table operating room lets surgeons perform 5–6× more procedures without lowering quality.",
+      "board": [["6.5M+", "Outpatients served/year"], ["1,500–2,000+", "Surgeries per Aravind surgeon"], ["50–60%", "Patients treated free/subsidised"]],
+      "brief": "Aravind Eye Care System in South India serves over 6.5 million outpatients and performs more than 750,000 total eye surgeries and laser procedures annually (including 300,000–400,000+ cataract surgeries).\n\nRoughly 50–60% of patients receive treatment free or heavily subsidised — funded entirely by paying patients through cross-subsidisation, *without* relying on ongoing charity. Two structural innovations make it work: a **twin-operating-table setup** per surgeon (keeping the scarce resource continuously operating) and backward integration via **Aurolab**, which manufactures affordable intraocular lenses (IOLs) and supplies.",
+      "exhibits": [
+        {
+          "title": "Aravind Eye Care operational model (public data)",
+          "columns": ["Measure", "Aravind system", "Typical Western / standard norm"],
+          "rows": [
+            ["Outpatient volume", "6.5M+ visits / year", "Much smaller clinic scale"],
+            ["Total surgeries / procedures", "750,000+ / year", "—"],
+            ["Annual cataract surgeries/surgeon", "1,500–2,000+", "~300"],
+            ["OR table layout", "Twin tables + parallel prep staff", "Single table serial turnover"],
+            ["Pricing model", "50–60% free/subsidised via cross-subsidy", "Fee-for-service / insurance"],
+            ["Key supply chain arm", "Aurolab (in-house IOLs & sutures)", "Third-party commercial suppliers"]
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "q": "Taking the midpoint (1,750 surgeries/yr) vs ~300 standard benchmark, roughly how many *times* higher is an Aravind surgeon's annual volume?",
+          "hint": "1,750 ÷ 300.",
+          "eval": { "type": "numeric", "answer": 5.8, "tol": 0.05, "unit": "×" },
+          "answer": "1,750 ÷ 300 ≈ **5.8×** higher surgical throughput per surgeon."
+        },
+        {
+          "q": "Link the twin-operating-table system directly to Theory of Constraints and SMED (external vs internal setup).",
+          "answer": "The **ophthalmologist is the bottleneck**. Patient transport, cleaning, draping and anaesthesia are **external setups** performed by skilled paramedical staff on Table B while the surgeon operates on Table A. Turning the surgeon around takes seconds instead of 15–20 minutes."
+        },
+        {
+          "q": "Why does rotating medical teams across both paying and free wings matter operationally and ethically?",
+          "answer": "It guarantees **identical clinical protocols and quality outcomes** for every patient regardless of ability to pay — eliminating dual-standard drift while driving the high volume needed to sustain Aurolab's unit-cost advantage."
+        }
+      ],
+      "takeaways": [
+        "Offload every non-core preparation task off your scarcest resource (externalise setups).",
+        "Standardisation and parallel flow raise *both* throughput and quality simultaneously.",
+        "Backward integration (Aurolab) protects mission-critical unit economics from vendor markups."
+      ],
+      "frameworks": ["toc", "smed", "process"],
+      "references": [
+        { "title": "Aravind Eye Care System — Official Overview & Annual Figures", "url": "https://aravind.org/" },
+        { "title": "NIH / PubMed Central — Aravind Operational Model Studies", "url": "https://pmc.ncbi.nlm.nih.gov/" }
+      ]
+    },
+    {
+      "id": "starbucks-2008-turnaround",
+      "title": "Closing 7,100 stores for three hours to fix quality",
+      "domain": "Business turnaround",
+      "industry": "Food & Beverage",
+      "type": "Decision",
+      "level": 1,
+      "minutes": 20,
+      "sourceType": "real",
+      "sourceNote": "Starbucks FY2008 Form 10-K / Annual Report disclosures and February 26, 2008 nationwide training shutdown.",
+      "hook": "Net earnings plunged >50% in FY2008 after breakneck store growth diluted quality and aroma. Schultz pulled the emergency brake.",
+      "board": [["7,100", "U.S. stores closed 3 hrs"], ["135,000", "Baristas retrained simultaneously"], ["$672.6M → $315.5M", "FY07 to FY08 net earnings"]],
+      "brief": "Rapid expansion in the mid-2000s pushed Starbucks away from its core coffeehouse experience: tall automatic machines blocked sightlines, hot breakfast ovens masked coffee aroma, and inconsistent training eroded drink quality. In FY2008, net earnings fell from $672.6M (FY07) to $315.5M.\n\nReturning as CEO in January 2008, Howard Schultz launched the Transformation Agenda: on February 26, 2008, Starbucks closed ~7,100 company-operated U.S. stores from 5:30–8:30 PM to retrain ~135,000 baristas on espresso fundamentals, alongside plans to close ~600 underperforming U.S. stores (~70% opened since FY06) and trim up to 12,000 retail roles.",
+      "exhibits": [
+        {
+          "title": "Starbucks 2008 Transformation Agenda — documented facts",
+          "columns": ["Metric / Action", "Reported figure"],
+          "rows": [
+            ["Nationwide training shutdown", "Feb 26, 2008 · ~7,100 U.S. stores · 3 hours"],
+            ["Baristas retrained", "~135,000 simultaneously"],
+            ["FY2007 vs FY2008 net earnings", "$672.6M → $315.5M"],
+            ["Planned U.S. store closures", "~600 (~70% opened since FY2006)"],
+            ["Retail workforce reduction", "Up to 12,000 positions (~7% global)"]
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "q": "By what percentage did Starbucks' net earnings drop from FY2007 ($672.6M) to FY2008 ($315.5M)?",
+          "hint": "(672.6 − 315.5) ÷ 672.6 × 100.",
+          "eval": { "type": "numeric", "answer": 53.1, "tol": 0.02, "unit": "%" },
+          "answer": "(672.6 − 315.5) ÷ 672.6 ≈ **53.1% drop** in net earnings."
+        },
+        {
+          "q": "From a *service operations* standpoint, why did hot breakfast sandwiches hurt core coffee throughput and brand equity?",
+          "answer": "They added **extra prep steps and thermal-oven bottlenecks** during peak morning rush, physically cluttered counters, blocked customer-barista interaction, and masked fresh coffee aroma — trading away the core value proposition for ancillary food margin."
+        },
+        {
+          "q": "Why close all 7,100 stores *simultaneously* instead of rolling training quietly over 6 months?",
+          "answer": "Rolling training quietly fixes skills slowly. A **single, costly, visible shutdown** reset cultural standards across 135,000 staff in one night and sent an unmistakable signal to customers and investors that product quality mattered more than one evening's revenue."
+        }
+      ],
+      "takeaways": [
+        "Hyper-growth masks service-quality erosion until unit transactions drop.",
+        "Every menu addition competes for counter space, equipment time and barista attention.",
+        "Pruning recently opened underperformers frees capital and management focus for core stores."
+      ],
+      "frameworks": ["quality", "profittree", "rootcause"],
+      "references": [
+        { "title": "Starbucks Corporation FY2008 Form 10-K (SEC)", "url": "https://www.sec.gov/" },
+        { "title": "The Guardian — Starbucks 7,100-Store Training Shutdown (2008)", "url": "https://www.theguardian.com/" }
+      ]
+    }
+  ]
+}

@@ -35,8 +35,10 @@ const PERSPECTIVES = (() => {
   const findByCaseId = caseId => getAll().find(p => p.caseId === caseId) || null;
 
   function sourceBadge(item) {
-    const isReal = item.sourceType === 'real';
-    return `<span class="tag ${isReal ? 'tag-real' : 'tag-illustrative'}" title="${esc(item.sourceNote || '')}">${esc(item.sourceLabel || (isReal ? 'Real-world · Sourced' : 'Illustrative case'))}</span>`;
+    const t = item.sourceType || 'illustrative';
+    const map = (cfg().sourceTypes) || {};
+    const info = map[t] || (t === 'real' ? { label: 'Real-world case', cls: 'tag-real' } : t === 'research' ? { label: 'Research-based adapted case', cls: 'tag-research' } : { label: 'Illustrative case', cls: 'tag-illustrative' });
+    return `<span class="tag ${info.cls}" title="${esc(item.sourceNote || '')}">${esc(item.sourceLabel || info.label)}</span>`;
   }
 
   function formatDate(d) {
@@ -93,10 +95,11 @@ const PERSPECTIVES = (() => {
           <div class="chips" role="group" aria-label="Filter by domain">
             ${domains.map(d => `<button class="chip" type="button" data-pdomain="${esc(d)}" aria-pressed="${filt.domain === d}">${esc(d)}</button>`).join('')}
           </div>
-          <label class="field" style="min-width:190px"><span class="sr">Source type</span>
+          <label class="field" style="min-width:210px"><span class="sr">Source type</span>
             <select id="psrc">
-              <option value="all"${filt.source === 'all' ? ' selected' : ''}>All cases</option>
-              <option value="real"${filt.source === 'real' ? ' selected' : ''}>Real-world · Sourced</option>
+              <option value="all"${filt.source === 'all' ? ' selected' : ''}>All source types</option>
+              <option value="real"${filt.source === 'real' ? ' selected' : ''}>Real-world cases</option>
+              <option value="research"${filt.source === 'research' ? ' selected' : ''}>Research-based adapted</option>
               <option value="illustrative"${filt.source === 'illustrative' ? ' selected' : ''}>Illustrative cases</option>
             </select>
           </label>
@@ -201,6 +204,7 @@ const PERSPECTIVES = (() => {
             <span><strong>${esc(item.author || author.name || 'Levin K. Antony')}</strong> · Personal breakdown</span>
           </div>
           <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <button class="btn small" type="button" id="sharepersp">Share Case Brief</button>
             <button class="btn small ghost" type="button" id="copypersp">Copy link</button>
             <span class="copy-toast" id="copymsg" role="status"></span>
           </div>
@@ -258,6 +262,9 @@ const PERSPECTIVES = (() => {
       </div>`;
 
     UNFOLD_VIZ.wireAll(main);
+
+    const shareBtn = main.querySelector('#sharepersp');
+    if (shareBtn && typeof UNFOLD_SHARE !== 'undefined') shareBtn.onclick = () => UNFOLD_SHARE.open(item, 'perspective');
 
     // Copy link button
     const copyBtn = main.querySelector('#copypersp');

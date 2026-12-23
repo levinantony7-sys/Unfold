@@ -9,28 +9,70 @@
   const STATUS_LABEL = { new: 'Not started', started: 'In progress', done: 'Completed' };
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ---------- storage ---------- */
+  /* ---------- storage & remote data layers ---------- */
   const KEY = 'unfold.v2';
   const blank = () => ({ cases: {}, drills: [], custom: [], days: [] });
   let S = load();
+  let REAL_CASES = [];
+  let CLOUD_CASES = [];
   function load() {
     try { return { ...blank(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return blank(); }
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* storage full or blocked */ } }
+  function save(syncCaseId) {
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* storage full or blocked */ }
+    if (syncCaseId && typeof UNFOLD_AUTH !== 'undefined' && UNFOLD_AUTH.getUser()) {
+      UNFOLD_AUTH.pushCaseProgress(syncCaseId, S.cases[syncCaseId]);
+    }
+  }
   const dayKey = (d = new Date()) => d.toLocaleDateString('en-CA');
-  function markActive() { const d = dayKey(); if (!S.days.includes(d)) { S.days.push(d); save(); } }
+  function markActive() {
+    const d = dayKey();
+    if (!S.days.includes(d)) {
+      S.days.push(d); save();
+      if (typeof UNFOLD_AUTH !== 'undefined' && UNFOLD_AUTH.getUser()) UNFOLD_AUTH.pushDay(d);
+    }
+  }
 
-  const allCases = () => CASES.concat(S.custom.map(c => ({ ...c, custom: true })));
+  const allCases = () => {
+    const isAdmin = typeof UNFOLD_AUTH !== 'undefined' && UNFOLD_AUTH.isAdmin();
+    const map = new Map();
+    CASES.forEach(c => map.set(c.id, c));
+    REAL_CASES.forEach(c => map.set(c.id, c));
+    CLOUD_CASES.forEach(row => {
+      if (row.status === 'published' || isAdmin) {
+        map.set(row.id, { ...row.payload, id: row.id, status: row.status, cloud: true, custom: true });
+      }
+    });
+    S.custom.forEach(c => {
+      if (!map.has(c.id) || c.status !== 'draft' || !CLOUD_CASES.length) {
+        map.set(c.id, { ...c, custom: true });
+      }
+    });
+    return [...map.values()];
+  };
   const findCase = id => allCases().find(c => c.id === id);
-  const caseState = id => S.cases[id] || (S.cases[id] = { answers: {}, ratings: {}, revealed: {}, seconds: 0 });
+  const caseState = id => S.cases[id] || (S.cases[id] = { answers: {}, numericChecks: {}, ratings: {}, revealed: {}, rubric: {}, assisted: false, seconds: 0 });
   function statusOf(id) {
     const s = S.cases[id];
     if (!s) return 'new';
     if (s.completed) return 'done';
-    const touched = Object.values(s.answers).some(a => a.trim()) || Object.keys(s.revealed).length || s.seconds > 0;
+    const touched = Object.values(s.answers || {}).some(a => String(a).trim()) || Object.keys(s.revealed || {}).length || Object.keys(s.numericChecks || {}).length || (s.seconds || 0) > 0;
     return touched ? 'started' : 'new';
   }
-  function caseOfDay() { return CASES[Math.floor(Date.now() / 864e5) % CASES.length]; }
+  function caseOfDay() { const pool = CASES.concat(REAL_CASES); return pool[Math.floor(Date.now() / 864e5) % pool.length]; }
+  async function loadRealCases() {
+    const path = (window.UNFOLD_CONFIG && window.UNFOLD_CONFIG.realCasesPath) || 'content/real-cases.json';
+    try {
+      const r = await fetch(path, { cache: 'no-store' });
+      if (!r.ok) return;
+      const json = await r.json();
+      REAL_CASES = Array.isArray(json.cases) ? json.cases : [];
+    } catch { REAL_CASES = []; }
+  }
+  async function loadCloudCases() {
+    if (typeof UNFOLD_AUTH === 'undefined' || !UNFOLD_AUTH.isConfigured()) return;
+    CLOUD_CASES = await UNFOLD_AUTH.fetchPublished(UNFOLD_AUTH.isAdmin());
+  }
 
   /* ---------- helpers ---------- */
   const inline = s => s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
@@ -94,13 +136,25 @@
   }
 
   /* ---------- shared pieces ---------- */
+  function sourceShort(c) {
+    if (c.sourceType === 'real') return 'Real-world';
+    if (c.sourceType === 'research') return 'Research-adapted';
+    return 'Illustrative';
+  }
+  function sourceBadgeHTML(c) {
+    const cls = c.sourceType === 'real' ? 'tag-real' : c.sourceType === 'research' ? 'tag-research' : 'tag-illustrative';
+    const lbl = c.sourceType === 'real' ? 'Real-world case' : c.sourceType === 'research' ? 'Research-based adapted case' : 'Illustrative case';
+    return `<span class="tag ${cls}" title="${esc(c.sourceNote || '')}">${lbl}</span>`;
+  }
   function caseRow(c, i) {
     const st = statusOf(c.id), num = Number.isInteger(i) ? String(i + 1).padStart(2, '0') : '00';
     const hasPersp = typeof PERSPECTIVES !== 'undefined' && PERSPECTIVES.findByCaseId(c.id);
-    const kind = c.sourceType === 'real' ? ' / Real-world' : '';
+    const kind = ` / ${sourceShort(c)}`;
+    const draftFlag = c.status === 'draft' ? ' / Draft' : '';
+    const sc = S.cases[c.id]?.score;
     return `<a class="entry" href="#case/${encodeURIComponent(c.id)}">
       <span class="entry-num"><span class="eyebrow">${num}</span><span class="lamp ${st}" role="img" aria-label="${STATUS_LABEL[st]}" title="${STATUS_LABEL[st]}"></span></span>
-      <div><span class="eyebrow">${esc(c.domain)} / ${esc(c.type)} / ${LEVELS[c.level]} / ${c.minutes} min${kind}${hasPersp ? ' / <span class="lime">Breakdown available</span>' : ''}${c.custom ? ' / Your case' : ''}</span><h3>${esc(c.title)}</h3><p>${esc(c.hook || '')}</p></div>
+      <div><span class="eyebrow">${esc(c.domain)}${c.industry ? ' · ' + esc(c.industry) : ''} / ${esc(c.type)} / ${LEVELS[c.level]} / ${c.minutes} min${kind}${hasPersp ? ' / <span class="lime">Breakdown available</span>' : ''}${typeof sc === 'number' ? ` / <span class="lime">${sc}/100</span>` : ''}${draftFlag}${c.custom ? ' / Studio' : ''}</span><h3>${esc(c.title)}</h3><p>${esc(c.hook || '')}</p></div>
       <span class="entry-go" aria-hidden="true">↗</span>
     </a>`;
   }
@@ -110,21 +164,30 @@
   function home() { location.replace('index.html'); }
 
   /* ---------- case library ---------- */
-  const filt = { q: '', domain: 'All', level: '0', status: 'all' };
+  const filt = { q: '', domain: 'All', industry: 'All', type: 'All', source: 'all', level: '0', status: 'all' };
   function cases() {
-    const list = allCases(), domains = ['All', ...new Set(list.map(c => c.domain))];
+    const list = allCases();
+    const domains = ['All', ...new Set(list.map(c => c.domain).filter(Boolean))];
+    const industries = ['All', ...new Set(list.map(c => c.industry).filter(Boolean))].sort();
+    const types = ['All', ...new Set(list.map(c => c.type).filter(Boolean))];
+    const realCount = list.filter(c => c.sourceType === 'real').length;
+    const resCount = list.filter(c => c.sourceType === 'research').length;
+    const illCount = list.filter(c => !c.sourceType || c.sourceType === 'illustrative').length;
     main.innerHTML = `
     <section class="wrap page-head">
       <h1>Case library</h1>
-      <p class="lede">${list.length} cases across manufacturing, inventory, supply chain, commercial and leadership problems. Filter by what you need to practise.</p>
+      <p class="lede">${list.length} operations cases — <strong>${realCount} real-world</strong>, <strong>${resCount} research-adapted</strong>, and <strong>${illCount} illustrative</strong> practice cases. Filter by domain, industry, type, source or difficulty.</p>
     </section>
-    <section class="wrap" style="margin-top:32px">
+    <section class="wrap" style="margin-top:28px">
       <div class="filters" role="search">
-        <label class="field grow"><span>Search</span><input id="fq" type="search" placeholder="Bottleneck, inventory, pricing…" value="${esc(filt.q)}"></label>
+        <label class="field grow"><span>Search</span><input id="fq" type="search" placeholder="Bottleneck, inventory, Lego, Suez, forecast…" value="${esc(filt.q)}"></label>
+        <label class="field"><span>Source</span><select id="fsource">${[['all', 'All sources'], ['real', 'Real-world'], ['research', 'Research-adapted'], ['illustrative', 'Illustrative']].map(([v, t]) => `<option value="${v}" ${filt.source === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+        <label class="field"><span>Industry</span><select id="findustry">${industries.map(ind => `<option value="${esc(ind)}" ${filt.industry === ind ? 'selected' : ''}>${esc(ind)}</option>`).join('')}</select></label>
+        <label class="field"><span>Case type</span><select id="ftype">${types.map(t => `<option value="${esc(t)}" ${filt.type === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
         <label class="field"><span>Difficulty</span><select id="flevel"><option value="0">Any</option>${[1, 2, 3].map(l => `<option value="${l}" ${filt.level == l ? 'selected' : ''}>${LEVELS[l]}</option>`).join('')}</select></label>
         <label class="field"><span>Progress</span><select id="fstatus">${[['all', 'Any'], ['new', 'Not started'], ['started', 'In progress'], ['done', 'Completed']].map(([v, t]) => `<option value="${v}" ${filt.status === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
       </div>
-      <div class="chips" role="group" aria-label="Domain">${domains.map(d => `<button class="chip" type="button" aria-pressed="${d === filt.domain}" data-domain="${esc(d)}">${esc(d)}</button>`).join('')}</div>
+      <div class="chips" role="group" aria-label="Operational domain">${domains.map(d => `<button class="chip" type="button" aria-pressed="${d === filt.domain}" data-domain="${esc(d)}">${esc(d)}</button>`).join('')}</div>
       <p class="sr" id="count" aria-live="polite"></p>
       <div class="case-list" id="list"></div>
     </section>`;
@@ -132,15 +195,21 @@
       const q = filt.q.trim().toLowerCase();
       const rows = list.filter(c =>
         (filt.domain === 'All' || c.domain === filt.domain) &&
+        (filt.industry === 'All' || c.industry === filt.industry) &&
+        (filt.type === 'All' || c.type === filt.type) &&
+        (filt.source === 'all' || (c.sourceType || 'illustrative') === filt.source) &&
         (filt.level === '0' || String(c.level) === filt.level) &&
         (filt.status === 'all' || statusOf(c.id) === filt.status) &&
-        (!q || [c.title, c.hook, c.domain, c.type, c.brief].join(' ').toLowerCase().includes(q)));
+        (!q || [c.title, c.hook, c.domain, c.industry, c.type, c.brief].join(' ').toLowerCase().includes(q)));
       $('#count').textContent = plural(rows.length, 'case') + ' shown';
       $('#list').innerHTML = rows.length ? rows.map(caseRow).join('') : '<p class="empty">No cases match these filters. <button class="linkish" id="clear" type="button">Clear filters</button></p>';
       const clr = $('#clear');
-      if (clr) clr.onclick = () => { Object.assign(filt, { q: '', domain: 'All', level: '0', status: 'all' }); cases(); };
+      if (clr) clr.onclick = () => { Object.assign(filt, { q: '', domain: 'All', industry: 'All', type: 'All', source: 'all', level: '0', status: 'all' }); cases(); };
     };
     $('#fq').oninput = e => { filt.q = e.target.value; draw(); };
+    $('#fsource').onchange = e => { filt.source = e.target.value; draw(); };
+    $('#findustry').onchange = e => { filt.industry = e.target.value; draw(); };
+    $('#ftype').onchange = e => { filt.type = e.target.value; draw(); };
     $('#flevel').onchange = e => { filt.level = e.target.value; draw(); };
     $('#fstatus').onchange = e => { filt.status = e.target.value; draw(); };
     $$('.chip').forEach(b => b.onclick = () => { filt.domain = b.dataset.domain; $$('.chip').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); });
@@ -157,8 +226,17 @@
 
   function questionHTML(s, q, i) {
     const rev = !!s.revealed[i], r = s.ratings[i];
+    const nc = (s.numericChecks && s.numericChecks[i]) || null;
+    const hasNum = q.eval && q.eval.type === 'numeric';
     return `<article class="q" data-i="${i}">
       <div class="q-top"><span class="q-num" aria-hidden="true">${i + 1}</span><h3>${esc(q.q)}</h3></div>
+      ${hasNum ? `<div class="num-check">
+        <label for="nc${i}">Quick numeric check</label>
+        <input id="nc${i}" type="text" inputmode="decimal" placeholder="Enter value" value="${esc(nc?.raw || '')}" data-ninput="${i}">
+        ${q.eval.unit ? `<span class="num-unit">${esc(q.eval.unit)}</span>` : ''}
+        <button class="btn small ghost" type="button" data-ncheck="${i}">Check</button>
+        <span class="num-fb ${nc ? (nc.status === 'correct' ? 'ok' : 'no') : ''}" id="nfb${i}" aria-live="polite">${nc ? esc(nc.message) : ''}</span>
+      </div>` : ''}
       <label class="sr" for="a${i}">Your answer to question ${i + 1}</label>
       <textarea id="a${i}" data-answer="${i}" placeholder="Write your structure, workings and answer">${esc(s.answers[i] || '')}</textarea>
       <div class="q-actions">
@@ -167,7 +245,7 @@
       </div>
       ${q.hint ? `<div class="hint" id="hint${i}" hidden><strong>Hint.</strong> ${esc(q.hint)}</div>` : ''}
       <div class="model" id="model${i}" ${rev ? '' : 'hidden'}>
-        <h4>Model answer</h4>${md(q.answer)}
+        <h4>Model answer <span class="tag tag-subtle" style="margin-left:6px;font-size:11px">Verified workings</span></h4>${md(q.answer)}
         <div class="rate" role="group" aria-label="How did you do on question ${i + 1}?"><span>How did you do?</span>
           ${Object.entries(RATE).map(([k, t]) => `<button class="rate-btn ${k}" type="button" data-rate="${k}" data-i="${i}" aria-pressed="${r === k}">${t}</button>`).join('')}
         </div>
@@ -179,18 +257,24 @@
     const c = findCase(id);
     if (!c) return notFound('That case isn\'t in the library. If it was a case you added, it may have been deleted.');
     const s = caseState(id);
+    if (!s.numericChecks) s.numericChecks = {};
+    if (!s.rubric) s.rubric = {};
     const persp = typeof PERSPECTIVES !== 'undefined' ? PERSPECTIVES.findByCaseId(id) : null;
-    const srcBadge = c.sourceType === 'real'
-      ? `<span class="tag tag-real" title="${esc(c.sourceNote || '')}">Real-world · Sourced</span>`
-      : `<span class="tag tag-illustrative" title="${esc(c.sourceNote || 'Illustrative practice case')}">Illustrative case</span>`;
+    const srcBadge = sourceBadgeHTML(c);
+    const refsHTML = (c.references && c.references.length)
+      ? `<div class="ed-refs" style="margin-top:24px;padding:18px"><h2 style="font-size:17px;margin-bottom:8px">Sources &amp; references</h2><ol style="gap:6px">${c.references.map(r => `<li><strong>${esc(r.title)}</strong>${r.detail ? ` — ${esc(r.detail)}` : ''}${r.url ? ` <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">Source ↗</a>` : ''}</li>`).join('')}</ol></div>`
+      : '';
     let showTk = false, running = false, tick = null, saveT = null;
     main.innerHTML = `
     <section class="wrap case-head">
       <a class="back" href="#cases">Back to the library</a>
       <h1>${esc(c.title)}</h1>
-      <div class="case-tags"><span class="tag">${esc(c.domain)}</span><span class="tag">${esc(c.type)}</span>${srcBadge}${levelBars(c.level)}${c.custom ? '<span class="tag">Your case</span>' : ''}</div>
-      ${persp ? PERSPECTIVES.modeSwitch('solve', c.id, persp.slug) : ''}
-      <div id="case-mode-slot"></div>
+      <div class="case-tags"><span class="tag">${esc(c.domain)}</span>${c.industry ? `<span class="tag tag-subtle">${esc(c.industry)}</span>` : ''}<span class="tag">${esc(c.type)}</span>${srcBadge}${levelBars(c.level)}${c.status === 'draft' ? '<span class="tag tag-model">Draft</span>' : ''}${c.custom ? '<span class="tag">Studio</span>' : ''}</div>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        ${persp ? PERSPECTIVES.modeSwitch('solve', c.id, persp.slug) : ''}
+        <div id="case-mode-slot"></div>
+        <button class="btn small ghost" type="button" id="sharecase" style="margin-top:16px">Share Case Brief</button>
+      </div>
       <div class="timer">
         <span class="timer-read" id="clock" role="timer" aria-label="Time spent">${clock(s.seconds)}</span>
         <span class="timer-target">Target ${c.minutes} min</span>
@@ -199,9 +283,11 @@
       </div>
     </section>
     <section class="wrap ws">
-      <div class="brief"><h2>The brief</h2>${md(c.brief)}${(c.exhibits || []).map(exhibit).join('')}</div>
+      <div class="brief"><h2>The brief</h2>${md(c.brief)}${(c.exhibits || []).map(exhibit).join('')}${c.sourceNote ? `<p class="ed-disclosure" style="margin-top:18px;font-size:13px"><strong>Source note:</strong> ${esc(c.sourceNote)}</p>` : ''}${refsHTML}</div>
       <div class="questions"><h2>Questions</h2>${c.questions.map((q, i) => questionHTML(s, q, i)).join('')}<div class="wrapup" id="wrapup"></div></div>
     </section>`;
+    const scb = $('#sharecase');
+    if (scb && typeof UNFOLD_SHARE !== 'undefined') scb.onclick = () => UNFOLD_SHARE.open(c, 'case');
     if (!persp && typeof PERSPECTIVES !== 'undefined') {
       PERSPECTIVES.ensureLoaded().then(() => {
         if (location.hash !== '#case/' + encodeURIComponent(id) && location.hash !== '#case/' + id) return;
@@ -211,22 +297,36 @@
       });
     }
 
-    const persist = () => { clearTimeout(saveT); saveT = setTimeout(save, 400); };
+    const persist = () => { clearTimeout(saveT); saveT = setTimeout(() => save(id), 450); };
     const paint = () => { const el = $('#clock'); el.textContent = clock(s.seconds); el.classList.toggle('over', s.seconds > c.minutes * 60); };
     paint();
-    const stop = () => { running = false; clearInterval(tick); save(); };
+    const stop = () => { running = false; clearInterval(tick); save(id); };
     $('#clockbtn').onclick = e => {
       if (running) { stop(); e.target.textContent = 'Resume timer'; return; }
       running = true; markActive(); e.target.textContent = 'Pause timer';
-      tick = setInterval(() => { s.seconds++; paint(); if (s.seconds % 5 === 0) save(); }, 1000);
+      tick = setInterval(() => { s.seconds++; paint(); if (s.seconds % 5 === 0) save(id); }, 1000);
     };
-    $('#clockreset').onclick = () => { stop(); s.seconds = 0; paint(); $('#clockbtn').textContent = 'Start timer'; save(); };
+    $('#clockreset').onclick = () => { stop(); s.seconds = 0; paint(); $('#clockbtn').textContent = 'Start timer'; save(id); };
     onLeave(() => { stop(); clearTimeout(saveT); if (statusOf(id) === 'new' && !s.completed) { delete S.cases[id]; save(); } });
 
     main.oninput = e => {
-      const i = e.target.dataset.answer;
-      if (i == null) return;
-      s.answers[i] = e.target.value; markActive(); persist();
+      if (e.target.dataset.answer != null) {
+        s.answers[e.target.dataset.answer] = e.target.value; markActive(); persist();
+      } else if (e.target.dataset.rubric != null) {
+        const k = e.target.dataset.rubric;
+        s.rubric[k] = Number(e.target.value);
+        const out = main.querySelector(`[data-rout="${k}"]`);
+        const dim = UNFOLD_SCORING.rubricDef().find(d => d.id === k);
+        if (out && dim) out.textContent = `${s.rubric[k]} / ${dim.max}`;
+        const sum = UNFOLD_SCORING.summarize(c, s);
+        s.score = typeof sum.total === 'number' ? sum.total : undefined;
+        const tot = main.querySelector('.rubric-total b');
+        if (tot) tot.textContent = sum.hasRubric ? sum.total : '–';
+        markActive(); persist();
+      }
+    };
+    main.onchange = e => {
+      if (e.target.dataset.rubric != null) wrap();
     };
     main.onclick = e => {
       const t = e.target.closest('button');
@@ -234,18 +334,28 @@
       if (t.dataset.hint != null) {
         const h = $('#hint' + t.dataset.hint), open = h.hidden;
         h.hidden = !open; t.setAttribute('aria-expanded', open); t.textContent = open ? 'Hide hint' : 'Show hint';
+      } else if (t.dataset.ncheck != null) {
+        const i = t.dataset.ncheck;
+        const inp = $('#nc' + i), fb = $('#nfb' + i);
+        const res = UNFOLD_SCORING.checkNumeric(c.questions[i].eval, inp.value);
+        if (!res) return;
+        s.numericChecks[i] = { ...res, raw: inp.value };
+        fb.className = 'num-fb ' + (res.status === 'correct' ? 'ok' : 'no');
+        fb.textContent = res.message;
+        markActive(); save(id); wrap();
       } else if (t.dataset.reveal != null) {
         const i = t.dataset.reveal;
-        s.revealed[i] = true; markActive(); save();
+        if (!s.completed) s.assisted = true;
+        s.revealed[i] = true; markActive(); save(id);
         t.hidden = true; const m = $('#model' + i); m.hidden = false; m.querySelector('h4').setAttribute('tabindex', '-1'); m.querySelector('h4').focus();
         wrap();
       } else if (t.dataset.rate) {
-        const i = t.dataset.i; s.ratings[i] = t.dataset.rate; save();
+        const i = t.dataset.i; s.ratings[i] = t.dataset.rate; save(id);
         $$(`[data-rate][data-i="${i}"]`).forEach(b => b.setAttribute('aria-pressed', b === t));
         wrap();
       }
     };
-    onLeave(() => { main.oninput = null; main.onclick = null; });
+    onLeave(() => { main.oninput = null; main.onchange = null; main.onclick = null; });
 
     function nextCase() {
       const list = allCases(), at = list.findIndex(x => x.id === id);
@@ -256,20 +366,24 @@
       const total = c.questions.length, done = c.questions.filter((_, i) => s.revealed[i]).length;
       const rated = Object.values(s.ratings), nailed = rated.filter(r => r === 'nail').length;
       const nx = nextCase(), fw = (c.frameworks || []).map(f => FRAMEWORKS.find(x => x.id === f)).filter(Boolean);
-      const open = done === total || showTk;
-      $('#wrapup').innerHTML = `<h2>Wrap-up</h2>
-        ${done < total ? `<p>You've revealed ${done} of ${total} model answers. The takeaways open once you've worked every question${showTk ? '.' : ', or you can <button class="linkish" type="button" id="showtk">show them now</button>.'}</p>` : `<p>You rated yourself "Nailed it" on ${nailed} of ${total} questions.</p>`}
+      const open = done === total || showTk || Boolean(s.completed);
+      const sum = UNFOLD_SCORING.summarize(c, s);
+      if (typeof sum.total === 'number') s.score = sum.total;
+      $('#wrapup').innerHTML = `<h2>Wrap-up &amp; evaluation</h2>
+        ${done < total ? `<p>You've revealed ${done} of ${total} model answers. Takeaways open once you've worked every question${showTk ? '.' : ', or you can <button class="linkish" type="button" id="showtk">show them now</button>.'}</p>` : `<p>You rated yourself "Nailed it" on ${nailed} of ${total} questions.</p>`}
         <div ${open ? '' : 'hidden'}>
           <h3>Takeaways</h3><ul>${(c.takeaways || []).map(t => `<li>${esc(t)}</li>`).join('')}</ul>
           ${fw.length ? `<h3>Frameworks used</h3><div class="fw-links">${fw.map(f => `<a class="tag" href="#toolkit/${f.id}">${esc(f.name)}</a>`).join('')}</div>` : ''}
         </div>
+        ${typeof UNFOLD_SCORING !== 'undefined' ? UNFOLD_SCORING.renderRubricUI(c, s) : ''}
+        ${(s.completed || sum.hasRubric || sum.numChecked > 0) && typeof UNFOLD_SCORING !== 'undefined' ? UNFOLD_SCORING.renderResults(c, s, allCases(), statusOf, clock, FRAMEWORKS) : ''}
         <div class="actions">
           ${s.completed ? `<p class="done-note"><span class="lamp done" aria-hidden="true"></span>Completed on ${new Date(s.completed).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</p><button class="btn ghost small" type="button" id="reopen">Mark as not completed</button>` : '<button class="btn" type="button" id="complete">Mark case completed</button>'}
           ${nx ? `<a class="btn ghost" href="#case/${encodeURIComponent(nx.id)}">Next case: ${esc(nx.title)}</a>` : ''}
         </div>`;
       const st = $('#showtk'); if (st) st.onclick = () => { showTk = true; wrap(); };
-      const cp = $('#complete'); if (cp) cp.onclick = () => { s.completed = Date.now(); markActive(); stop(); $('#clockbtn').textContent = 'Resume timer'; save(); wrap(); };
-      const ro = $('#reopen'); if (ro) ro.onclick = () => { delete s.completed; save(); wrap(); };
+      const cp = $('#complete'); if (cp) cp.onclick = () => { s.completed = Date.now(); markActive(); stop(); $('#clockbtn').textContent = 'Resume timer'; save(id); wrap(); };
+      const ro = $('#reopen'); if (ro) ro.onclick = () => { delete s.completed; save(id); wrap(); };
     }
     wrap();
   }
@@ -325,7 +439,11 @@
     const finish = () => {
       clearInterval(tick);
       const answered = results.filter(Boolean), score = answered.filter(r => r.ok).length, secs = Math.floor((Date.now() - t0) / 1000);
-      if (answered.length) { S.drills.push({ date: Date.now(), set: setId, score, total: answered.length, seconds: secs }); save(); }
+      if (answered.length) {
+        const entry = { date: Date.now(), set: setId, score, total: answered.length, seconds: secs };
+        S.drills.push(entry); save();
+        if (typeof UNFOLD_AUTH !== 'undefined' && UNFOLD_AUTH.getUser()) UNFOLD_AUTH.pushDrill(entry);
+      }
       main.innerHTML = `<section class="wrap page-head">
         <h1>Set finished</h1>
         <p class="score-big">${score}<span style="font-size:.4em;color:var(--ink-2)"> of ${answered.length}</span></p>
@@ -389,49 +507,88 @@
   function progress() {
     const list = allCases(), st = list.map(c => statusOf(c.id));
     const count = k => st.filter(x => x === k).length, done = count('done'), started = count('started'), fresh = count('new');
+    const attempted = done + started;
+    const totalSecs = Object.values(S.cases).reduce((sum, x) => sum + (x.seconds || 0), 0) + S.drills.reduce((sum, d) => sum + (d.seconds || 0), 0);
+    const totalHrs = totalSecs >= 3600 ? `${(totalSecs / 3600).toFixed(1)} h` : `${Math.round(totalSecs / 60)} min`;
+    const scored = list.map(c => S.cases[c.id]?.score).filter(v => typeof v === 'number');
+    const avgScore = scored.length ? Math.round(scored.reduce((a, b) => a + b, 0) / scored.length) : null;
     const ratings = Object.values(S.cases).flatMap(s => Object.values(s.ratings || {}));
     const rc = k => ratings.filter(r => r === k).length;
     const best = S.drills.reduce((m, d) => Math.max(m, d.score), 0);
-    const empty = !done && !started && !S.drills.length;
+    const empty = !attempted && !S.drills.length;
+
+    // Performance by operational domain
+    const domains = [...new Set(list.map(c => c.domain))];
+    const domStats = domains.map(dom => {
+      const group = list.filter(c => c.domain === dom);
+      const dDone = group.filter(c => statusOf(c.id) === 'done').length;
+      const dScores = group.map(c => S.cases[c.id]?.score).filter(v => typeof v === 'number');
+      const dAvg = dScores.length ? Math.round(dScores.reduce((a, b) => a + b, 0) / dScores.length) : null;
+      return { dom, total: group.length, done: dDone, pct: Math.round(dDone / Math.max(1, group.length) * 100), avg: dAvg };
+    }).sort((a, b) => b.pct - a.pct || a.dom.localeCompare(b.dom));
+
+    // Recommended next steps
+    const weakest = domStats.filter(d => d.done < d.total).sort((a, b) => (a.avg ?? 50) - (b.avg ?? 50) || a.pct - b.pct);
+    const nextCases = [];
+    weakest.slice(0, 3).forEach(w => {
+      const pick = list.find(c => c.domain === w.dom && statusOf(c.id) !== 'done');
+      if (pick) nextCases.push(pick);
+    });
+
+    const user = typeof UNFOLD_AUTH !== 'undefined' ? UNFOLD_AUTH.getUser() : null;
+    const authCfg = typeof UNFOLD_AUTH !== 'undefined' && UNFOLD_AUTH.isConfigured();
     main.innerHTML = `
     <section class="wrap page-head">
-      <h1>Your progress</h1>
-      <p class="lede">Everything here is stored in this browser. Export it to keep a backup or move to another device.</p>
-      ${empty ? `<div class="actions"><a class="btn amber" href="#case/${encodeURIComponent(caseOfDay().id)}">Start today's case</a><a class="btn ghost" href="#gym">Run a brain-gym set</a></div><p style="margin-top:20px">Nothing tracked yet. Work a case or a brain-gym set and your progress shows up here.</p>` : ''}
+      <h1>Your learning dashboard</h1>
+      <p class="lede">${user ? `Signed in as <strong>${esc(UNFOLD_AUTH.getProfile()?.full_name || user.email)}</strong>. Your progress syncs privately to your account.` : authCfg ? 'Viewing as guest (saved in this browser). Sign in to sync records privately across devices.' : 'Running in guest browser-local mode. Export your backup anytime, or configure Supabase (see SUPABASE_SETUP.md) for cross-device accounts.'}</p>
+      ${empty ? `<div class="actions"><a class="btn amber" href="#case/${encodeURIComponent(caseOfDay().id)}">Start today's case</a><a class="btn ghost" href="#perspectives">Read a Perspective</a><a class="btn ghost" href="#gym">Run a brain-gym set</a></div>` : ''}
       <div class="stat-row">
-        <div class="stat"><b>${done}<small style="font-size:.45em;color:var(--ink-2)"> / ${list.length}</small></b><span>Cases completed</span></div>
-        <div class="stat"><b>${started}</b><span>Cases in progress</span></div>
+        <div class="stat"><b>${attempted}<small style="font-size:.45em;color:var(--ink-2)"> / ${list.length}</small></b><span>Attempted (${done} completed)</span></div>
+        <div class="stat"><b>${avgScore != null ? avgScore : '–'}<small style="font-size:.45em;color:var(--ink-2)">${avgScore != null ? ' / 100' : ''}</small></b><span>Average case score</span></div>
+        <div class="stat"><b>${totalHrs}</b><span>Time spent learning</span></div>
         <div class="stat"><b>${streak()}</b><span>Day streak</span></div>
-        <div class="stat"><b>${S.drills.length}</b><span>Brain-gym sets</span></div>
-        <div class="stat"><b>${S.drills.length ? best : '–'}</b><span>Best brain-gym score</span></div>
+        <div class="stat"><b>${S.drills.length ? `${best}/10` : '–'}</b><span>Best brain-gym (${S.drills.length} sets)</span></div>
       </div>
     </section>
     <section class="wrap two-col">
       <div>
-        <h2>Case board</h2>
-        <div class="andon-bar" role="img" aria-label="${done} completed, ${started} in progress, ${fresh} not started">
-          <i style="width:${done / list.length * 100}%;background:var(--green)"></i><i style="width:${started / list.length * 100}%;background:var(--amber)"></i>
-        </div>
-        <div class="legend"><span><span class="lamp done"></span>Completed ${done}</span><span><span class="lamp started"></span>In progress ${started}</span><span><span class="lamp"></span>Not started ${fresh}</span></div>
-        <h3 style="margin-top:28px">How you rated yourself</h3>
+        <h2>Performance by domain</h2>
+        <div class="dom-bars">${domStats.map(d => `<div class="dom-bar-row">
+          <div class="dom-bar-top"><span>${esc(d.dom)}</span><b>${d.done}/${d.total} done${d.avg != null ? ` · avg ${d.avg}/100` : ''}</b></div>
+          <div class="cbar-track"><i class="cbar-fill ${d.pct === 100 ? 'lime' : d.pct > 0 ? '' : ''}" style="width:${Math.max(d.done ? 6 : 0, d.pct)}%"></i></div>
+        </div>`).join('')}</div>
+        <h3 style="margin-top:28px">Question self-ratings</h3>
         ${ratings.length ? `<div class="andon-bar" role="img" aria-label="${rc('nail')} nailed, ${rc('partial')} partly, ${rc('miss')} missed"><i style="width:${rc('nail') / ratings.length * 100}%;background:var(--green)"></i><i style="width:${rc('partial') / ratings.length * 100}%;background:var(--amber)"></i><i style="width:${rc('miss') / ratings.length * 100}%;background:var(--red)"></i></div>
         <div class="legend"><span>Nailed it ${rc('nail')}</span><span>Partly there ${rc('partial')}</span><span>Missed it ${rc('miss')}</span></div>` : '<p class="empty">Rate yourself after revealing a model answer and the split shows here.</p>'}
       </div>
       <div>
         <h2>Brain-gym scores</h2>
         ${S.drills.length ? drillChart(S.drills.slice(-12)) : '<p class="empty">Your last 12 sets will chart here.</p>'}
+        ${nextCases.length ? `<h3 style="margin-top:28px">Recommended next steps</h3>
+        <div class="next-grid">${nextCases.map(nc => `<a class="next-card" href="#case/${encodeURIComponent(nc.id)}"><span class="eyebrow">${esc(nc.domain)} · ${sourceShort(nc)}</span><strong>${esc(nc.title)}</strong><span>${LEVELS[nc.level]} · ${nc.minutes} min</span></a>`).join('')}</div>` : ''}
       </div>
     </section>
     <section class="wrap">
-      <h2>Cases</h2>
-      <div class="table-scroll"><table class="data-table"><thead><tr><th scope="col">Case</th><th scope="col">Status</th><th scope="col">Time spent</th><th scope="col">Nailed</th></tr></thead>
-      <tbody>${list.map((c, k) => { const s = S.cases[c.id] || {}; const r = Object.values(s.ratings || {}); return `<tr><td><a href="#case/${encodeURIComponent(c.id)}">${esc(c.title)}</a></td><td><span class="lamp ${st[k]}" aria-hidden="true"></span> ${STATUS_LABEL[st[k]]}</td><td>${s.seconds ? clock(s.seconds) : '–'}</td><td>${r.length ? `${r.filter(x => x === 'nail').length} of ${c.questions.length}` : '–'}</td></tr>`; }).join('')}</tbody></table></div>
+      <h2>Case-solving history</h2>
+      <div class="table-scroll"><table class="data-table"><thead><tr><th scope="col">Case</th><th scope="col">Source</th><th scope="col">Status</th><th scope="col">Attempt</th><th scope="col">Score</th><th scope="col">Time</th></tr></thead>
+      <tbody>${list.map((c, k) => {
+        const s = S.cases[c.id] || {};
+        const att = st[k] === 'new' ? '–' : s.assisted ? 'Assisted' : 'Independent';
+        return `<tr><td><a href="#case/${encodeURIComponent(c.id)}">${esc(c.title)}</a></td><td>${esc(sourceShort(c))}</td><td><span class="lamp ${st[k]}" aria-hidden="true"></span> ${STATUS_LABEL[st[k]]}</td><td>${att}</td><td>${typeof s.score === 'number' ? `${s.score}/100` : '–'}</td><td>${s.seconds ? clock(s.seconds) : '–'}</td></tr>`;
+      }).join('')}</tbody></table></div>
     </section>
     <section class="wrap">
       <h2>Your data</h2>
-      <div class="actions"><button class="btn ghost" type="button" id="exp">Export progress</button><button class="btn ghost" type="button" id="imp">Import progress</button><button class="btn danger" type="button" id="reset">Reset progress</button><input type="file" id="impfile" accept=".json,application/json" hidden></div>
+      <div class="actions">
+        <button class="btn ghost" type="button" id="exp">Export progress</button>
+        <button class="btn ghost" type="button" id="imp">Import progress</button>
+        <button class="btn ghost" type="button" id="pauth">${user ? 'Account &amp; sync' : 'Sign in / Cloud sync'}</button>
+        <button class="btn danger" type="button" id="reset">Reset progress</button>
+        <input type="file" id="impfile" accept=".json,application/json" hidden>
+      </div>
       <p class="msg" id="pmsg" role="status"></p>
     </section>`;
+    $('#pauth').onclick = openAuthModal;
     $('#exp').onclick = () => download(JSON.stringify(S, null, 2), `unfold-progress-${dayKey()}.json`);
     $('#imp').onclick = () => $('#impfile').click();
     $('#impfile').onchange = async e => {
@@ -528,6 +685,19 @@ Use realistic numbers and check every calculation in the answers. Do not present
   const saveDraft = () => { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch { /* ignore */ } };
 
   function studio() {
+    if (typeof UNFOLD_STUDIO !== 'undefined') {
+      UNFOLD_STUDIO.render(main, {
+        allCases,
+        customCases: S.custom,
+        frameworks: FRAMEWORKS,
+        saveCustom: obj => { S.custom = S.custom.filter(x => x.id !== obj.id).concat(obj); save(); },
+        deleteCustom: id => { S.custom = S.custom.filter(x => x.id !== id); delete S.cases[id]; save(); },
+        onRefreshCases: async () => { await loadCloudCases(); },
+        renderCaseRow: caseRow,
+        openAuth: openAuthModal
+      });
+      return;
+    }
     const domains = [...new Set(allCases().map(c => c.domain))];
     main.innerHTML = `
     <section class="wrap page-head">
@@ -781,11 +951,61 @@ Use realistic numbers and check every calculation in the answers. Do not present
     const ex = $('#expcases'); if (ex) ex.onclick = () => download(JSON.stringify(S.custom, null, 2), 'unfold-my-cases.json');
   }
 
-  if (typeof PERSPECTIVES !== 'undefined') {
-    PERSPECTIVES.ensureLoaded().then(() => {
-      const r = (location.hash.slice(1) || 'cases').split('/')[0];
-      if (r === 'cases') cases();
-    });
+  /* ---------- account button & boot sequence ---------- */
+  function paintAcctBtn() {
+    const btn = $('#acctbtn');
+    if (!btn || typeof UNFOLD_AUTH === 'undefined') return;
+    const u = UNFOLD_AUTH.getUser();
+    const p = UNFOLD_AUTH.getProfile();
+    if (u) {
+      btn.textContent = (p?.full_name || u.email).split(' ')[0] + (UNFOLD_AUTH.isAdmin() ? ' · Admin' : '');
+      btn.classList.add('is-in');
+    } else {
+      btn.textContent = UNFOLD_AUTH.isConfigured() ? 'Sign in' : 'Guest';
+      btn.classList.remove('is-in');
+    }
   }
+  async function syncFromCloud(mode) {
+    if (typeof UNFOLD_AUTH === 'undefined' || !UNFOLD_AUTH.getUser()) return null;
+    if (mode === 'migrate') {
+      const res = await UNFOLD_AUTH.migrateGuestProgress(S);
+      await loadCloudCases();
+      return res;
+    }
+    const cloud = await UNFOLD_AUTH.pullProgress();
+    if (cloud) {
+      S.cases = { ...cloud.cases, ...S.cases };
+      const seenDrills = new Set(S.drills.map(d => d.date));
+      cloud.drills.forEach(d => { if (!seenDrills.has(d.date)) S.drills.push(d); });
+      cloud.days.forEach(day => { if (!S.days.includes(day)) S.days.push(day); });
+      save();
+    }
+    await loadCloudCases();
+    render();
+    return true;
+  }
+  function openAuthModal() {
+    if (typeof UNFOLD_AUTH !== 'undefined') UNFOLD_AUTH.openModal(syncFromCloud);
+  }
+  const acctBtn = $('#acctbtn');
+  if (acctBtn) acctBtn.onclick = openAuthModal;
+
+  if (typeof UNFOLD_AUTH !== 'undefined') {
+    UNFOLD_AUTH.onChange(async state => {
+      paintAcctBtn();
+      if (state.user) await loadCloudCases();
+    });
+    UNFOLD_AUTH.init().then(paintAcctBtn);
+  }
+
+  Promise.all([
+    loadRealCases(),
+    typeof PERSPECTIVES !== 'undefined' ? PERSPECTIVES.ensureLoaded() : Promise.resolve(),
+    loadCloudCases()
+  ]).then(() => {
+    const r = (location.hash.slice(1) || 'cases').split('/')[0];
+    if (['cases', 'case', 'progress', 'toolkit', 'studio'].includes(r)) render();
+  });
+
   render();
 })();

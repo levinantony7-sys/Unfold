@@ -556,9 +556,22 @@ Show trends against a 90-day target path. Leading measures (schedule adherence, 
 ];
 
 // Label built-in practice cases transparently without modifying case content.
+const BUILTIN_INDUSTRY = {
+  'fan-bottleneck': 'Electrical Appliances',
+  'spares-inventory': 'Automotive Aftermarket',
+  'fan-market-size': 'Electrical Appliances',
+  'warehouse-cutoff': 'E-commerce & Fulfilment',
+  'revenue-up-profit-down': 'Consumer Goods',
+  'make-or-buy': 'Industrial Manufacturing',
+  'contact-centre': 'Financial Services / Ops',
+  'second-warehouse': 'E-commerce & Logistics',
+  'packaging-oee': 'FMCG Packaging',
+  'plant-head-90-days': 'Industrial Manufacturing'
+};
 CASES.forEach(c => {
   if (!c.sourceType) c.sourceType = 'illustrative';
   if (!c.sourceNote) c.sourceNote = 'Illustrative practice case with constructed numbers for structured operations practice.';
+  if (!c.industry) c.industry = BUILTIN_INDUSTRY[c.id] || c.domain;
 });
 
 const FRAMEWORKS = [
@@ -684,12 +697,12 @@ In most processes the work itself is a small fraction of the total lead time. Th
 ];
 
 const METHOD = [
-  ['U', 'Understand', 'Map the business, its customers and how it makes money. Restate the question in your own words.'],
-  ['N', 'Narrow', 'Define the problem, its scope, the evidence you have and the constraints you must respect.'],
-  ['F', 'Find', 'Form hypotheses, quantify the gaps and test them against the data until you reach root causes.'],
-  ['O', 'Options', 'Lay out alternatives and compare their costs, risks and trade-offs.'],
-  ['L', 'Lay out', 'Recommend one decision, with the numbers behind it, an implementation plan and how you\'ll measure it.'],
-  ['D', 'Debrief', 'Compare your answer with the model and reflect on what you missed and why.']
+  ['U', 'Understand', 'Business context, situation, constraints and objectives.'],
+  ['N', 'Narrow', 'Problem statement and identification of the central business challenge.'],
+  ['F', 'Find', 'Data analysis, findings, initial hypotheses and root cause analysis.'],
+  ['O', 'Options', 'Alternative solutions, evaluation and trade-offs.'],
+  ['L', 'Lay Out', 'Recommended solution, implementation plan and expected impact.'],
+  ['D', 'Debrief', 'Key learnings, operational frameworks and reflections.']
 ];
 
 const TERMS = [
