@@ -59,28 +59,27 @@
   /* ---------- router ---------- */
   let cleanup = [];
   const onLeave = fn => cleanup.push(fn);
-  const routes = { home, cases, case: caseView, gym, toolkit, progress, studio };
+  const routes = { today, home, cases, case: caseView, gym, toolkit, progress, studio };
   function render() {
     cleanup.forEach(fn => fn()); cleanup = [];
-    const [r, ...rest] = (location.hash.slice(1) || 'home').split('/');
+    const [r, ...rest] = (location.hash.slice(1) || 'cases').split('/');
     const page = routes[r];
     $$('[data-nav]').forEach(a => a.toggleAttribute('aria-current', a.dataset.nav === r || (r === 'case' && a.dataset.nav === 'cases')));
     $$('[data-nav][aria-current]').forEach(a => a.setAttribute('aria-current', 'page'));
-    main.dataset.theme = { cases: 'paper', case: 'paper', gym: 'purple', toolkit: 'paper', studio: 'paper' }[r] || 'dark';
     window.scrollTo(0, 0);
     if (page) page(decodeURIComponent(rest.join('/'))); else notFound();
-    document.title = r === 'home' || !page ? 'UNFOLD. Case practice for operators' : (main.querySelector('h1')?.textContent || 'UNFOLD.') + ' | UNFOLD.';
+    document.title = !page ? 'UNFOLD: case practice for operations leaders' : (main.querySelector('h1')?.textContent || 'UNFOLD') + ' | UNFOLD';
   }
   window.addEventListener('hashchange', () => { render(); main.focus({ preventScroll: true }); });
   $('#skip').addEventListener('click', e => { e.preventDefault(); main.focus(); });
   // A link to the page you're already on (e.g. "Brain gym" mid-set) re-renders it.
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href^="#"]');
-    if (a && a.id !== 'skip' && a.getAttribute('href') === (location.hash || '#home')) { e.preventDefault(); render(); main.focus({ preventScroll: true }); }
+    if (a && a.id !== 'skip' && a.getAttribute('href') === (location.hash || '#cases')) { e.preventDefault(); render(); main.focus({ preventScroll: true }); }
   });
 
   function notFound(msg) {
-    main.innerHTML = `<section class="wrap page-head"><h1>Page not found</h1><p class="lede">${esc(msg || 'That address doesn\'t match any page.')}</p><div class="actions"><a class="btn" href="#home">Go to the home page</a><a class="btn ghost" href="#cases">Browse cases</a></div></section>`;
+    main.innerHTML = `<section class="wrap page-head"><h1>Page not found</h1><p class="lede">${esc(msg || 'That address doesn\'t match any page.')}</p><div class="actions"><a class="btn" href="index.html">Go to the home page</a><a class="btn ghost" href="#cases">Browse cases</a></div></section>`;
   }
 
   /* ---------- shared pieces ---------- */
@@ -93,107 +92,9 @@
     </a>`;
   }
 
-  function board(c) {
-    return `<aside class="board" aria-label="Today's case">
-      <div class="andon" aria-hidden="true"><i class="r"></i><i class="a"></i><i class="g"></i></div>
-      <p class="board-label">Today's case<span>${esc(c.domain)}</span></p>
-      <h2 class="board-title">${esc(c.title)}</h2>
-      <dl class="board-metrics">${(c.board || []).map(([v, l]) => `<div><dt>${esc(l)}</dt><dd data-count="${esc(v)}">${esc(v)}</dd></div>`).join('')}</dl>
-      <p class="board-hook">${esc(c.hook || '')}</p>
-      <a class="btn amber" href="#case/${encodeURIComponent(c.id)}">Open the case</a>
-    </aside>`;
-  }
-
-  /* ---------- globe (original UNFOLD animation) ---------- */
-  function globe() {
-    const c = $('#globe'), g = c.getContext('2d'), links = $$('.orbit');
-    const pts = Array.from({ length: 140 }, (_, i) => { const y = 1 - 2 * (i + .5) / 140, r = Math.sqrt(1 - y * y), a = i * 2.399963; return [r * Math.cos(a), y, r * Math.sin(a)]; });
-    const edges = [];
-    pts.forEach((p, i) => pts.forEach((q, j) => { if (j > i && Math.hypot(...p.map((v, k) => v - q[k])) < .32) edges.push([i, j]); }));
-    let a = 0, paused = false, raf = 0;
-    links.forEach(l => { l.onmouseenter = l.onfocus = () => paused = true; l.onmouseleave = l.onblur = () => paused = false; });
-    function frame() {
-      if (!paused && !reduced) a += .006;
-      g.clearRect(0, 0, 650, 650);
-      const p = pts.map(([x, y, z]) => { const X = x * Math.cos(a) + z * Math.sin(a), Z = -x * Math.sin(a) + z * Math.cos(a), k = 4 / (4 - Z); return [325 + X * 175 * k, 325 + y * 175 * k, Z, k]; });
-      g.strokeStyle = '#b5a3ff55';
-      edges.forEach(([i, j]) => { g.beginPath(); g.moveTo(p[i][0], p[i][1]); g.lineTo(p[j][0], p[j][1]); g.stroke(); });
-      p.forEach((v, i) => { g.fillStyle = ['#d7ff3f', '#b5a3ff', '#a8d8ff'][i % 3]; g.beginPath(); g.arc(v[0], v[1], 2 * v[3], 0, 7); g.fill(); });
-      links.forEach((l, i) => { const t = a * .4 + i * 2 * Math.PI / 3 - Math.PI / 2; l.style.left = 50 + 34 * Math.cos(t) + '%'; l.style.top = 50 + 39 * Math.sin(t) + '%'; });
-      if (!reduced) raf = requestAnimationFrame(frame);
-    }
-    frame();
-    onLeave(() => cancelAnimationFrame(raf));
-  }
-
-  /* ---------- home ---------- */
-  function home() {
-    const c = caseOfDay(), list = allCases();
-    main.innerHTML = `
-    <div class="hero">
-      <div>
-        <span class="eyebrow lime">Case practice for operators</span>
-        <h1>Think beyond<br><span class="lime">the obvious.</span></h1>
-        <p>Real operating problems with real numbers. Work the case, compare your thinking with a model answer and train the quick maths behind every operator decision.</p>
-        <div class="actions"><a class="btn" href="#case/${encodeURIComponent(c.id)}">Start today's case ↗</a><a class="btn ghost" href="#gym">Warm up in the brain gym</a></div>
-      </div>
-      <div class="universe"><canvas id="globe" width="650" height="650" aria-hidden="true"></canvas><a class="orbit" style="color:#d7ff3f" href="#cases">CASES</a><a class="orbit" style="color:#b5a3ff" href="#gym">BRAIN GYM</a><a class="orbit" style="color:#a8d8ff" href="#toolkit">TOOLKIT</a></div>
-    </div>
-    <div class="band" aria-hidden="true"><span>${'QUESTION EVERYTHING ✳ FOLLOW THE EVIDENCE ✳ THINK BEYOND THE OBVIOUS ✳ '.repeat(6)}</span></div>
-    <section class="wrap dark today">
-      <div>
-        <span class="eyebrow lime">Case of the day</span>
-        <h2>One problem. Twenty minutes.</h2>
-        <p>A new case is picked every day from the library. Read the brief, start the timer and work the questions before you reveal the model answers.</p>
-      </div>
-      ${board(c)}
-    </section>
-    <section class="wrap paper">
-      <span class="eyebrow">How a session works</span>
-      <h2>Work it like an operator.</h2>
-      <ol class="steps">
-        <li><h3>Read the brief</h3><p>The situation, the exhibits and what the client is asking. Start the timer when you start reading.</p></li>
-        <li><h3>Structure first</h3><p>Write down how you'll break the problem down before calculating. Interviewers score the structure as much as the answer.</p></li>
-        <li><h3>Work each question</h3><p>Type your answer, take a hint if you're stuck, then reveal the model answer and rate yourself honestly.</p></li>
-        <li><h3>Recommend</h3><p>Finish with a decision, the numbers behind it and the risks. That's what operators are judged on.</p></li>
-      </ol>
-    </section>
-    <section class="wrap paper">
-      <span class="eyebrow">The case archive</span>
-      <div class="section-head"><h2>The case archive.</h2><a href="#cases">See all ${list.length} cases ↗</a></div>
-      <div class="case-list">${list.slice(0, 5).map(caseRow).join('')}</div>
-    </section>
-    <section class="wrap purple gym-teaser">
-      <div>
-        <span class="eyebrow">Brain gym</span>
-        <h2>Two-minute warm-up.</h2>
-        <p>Operators do quick maths in every review: margins, takt time, days of stock, utilisation. Try one now, then run a set of ten in the brain gym.</p>
-        <div class="actions"><a class="btn ghost" href="#gym">Start a 10-question set ↗</a></div>
-      </div>
-      <div class="mini-drill" id="mini"></div>
-    </section>
-    <section class="wrap blue">
-      <span class="eyebrow">About</span>
-      <h2>An operator in the making.</h2>
-      <p>UNFOLD started as an independent learning journal: investigating operational problems, testing assumptions, comparing alternatives and documenting what was learned. This is the practice ground that grew out of it. The objective is not to claim expertise, but to develop it through practice.</p>
-    </section>`;
-    globe();
-    miniDrill($('#mini'));
-  }
-
-  function miniDrill(box) {
-    const q = DRILLS.make('mixed');
-    box.innerHTML = `<p class="gym-topic">${esc(q.topic)}</p><p class="gym-q">${esc(q.q)}</p>
-      <form class="gym-input" id="miniform"><label class="sr" for="miniin">Your answer</label><input id="miniin" type="text" inputmode="decimal" autocomplete="off">${q.unit ? `<span>${esc(q.unit)}</span>` : ''}<button class="btn">Check</button></form>
-      <div id="minifb" aria-live="polite"></div>`;
-    $('#miniform', box).onsubmit = e => {
-      e.preventDefault();
-      const ok = DRILLS.check(q, $('#miniin', box).value);
-      if (ok === null) { $('#minifb', box).innerHTML = '<p class="feedback no"><strong>Enter a number.</strong>Digits only. Commas, ₹ and % are fine.</p>'; return; }
-      $('#minifb', box).innerHTML = `<div class="feedback ${ok ? 'ok' : 'no'}"><strong>${ok ? 'Correct.' : `Not quite. The answer is ${DRILLS.fmt(q.answer)}${q.unit === '%' ? '%' : ''}.`}</strong>${esc(q.explain)}</div><div class="actions"><button class="btn ghost small" id="another">Try another</button></div>`;
-      $('#another', box).onclick = () => miniDrill(box);
-    };
-  }
+  /* ---------- today: open the case of the day; home: the landing page */
+  function today() { location.replace('#case/' + encodeURIComponent(caseOfDay().id)); }
+  function home() { location.replace('index.html'); }
 
   /* ---------- case library ---------- */
   const filt = { q: '', domain: 'All', level: '0', status: 'all' };
@@ -419,21 +320,19 @@
       <p class="lede">The method, frameworks and vocabulary behind every case. Read it before a case, or come back when a model answer uses something new.</p>
     </section>
     <section class="wrap" style="margin-top:40px">
-      <span class="eyebrow">Our research framework</span>
-      <h2>The UNFOLD method.</h2>
+      <h2>The UNFOLD method</h2>
       <ol class="method">${METHOD.map(([l, t, d]) => `<li><b aria-hidden="true">${l}</b><div><h3>${esc(t)}</h3><p>${esc(d)}</p></div></li>`).join('')}</ol>
     </section>
-    <section class="wrap blue">
-      <span class="eyebrow">Research companion</span>
-      <h2>Frameworks.</h2>
+    <section class="wrap">
+      <h2>Frameworks</h2>
       <div class="fw-list">${FRAMEWORKS.map(f => {
         const u = usedIn(f.id);
         return `<details class="fw" id="fw-${f.id}" ${f.id === open ? 'open' : ''}><summary><span class="fw-name">${esc(f.name)}</span><span class="fw-when">${esc(f.when)}</span></summary>
           <div class="fw-body">${md(f.body)}${u.length ? `<p class="used">Practise it in: ${u.map(c => `<a href="#case/${encodeURIComponent(c.id)}">${esc(c.title)}</a>`).join(', ')}</p>` : ''}</div></details>`;
       }).join('')}</div>
     </section>
-    <section class="wrap blue">
-      <h2>Concepts.</h2>
+    <section class="wrap">
+      <h2>Concepts</h2>
       <label class="field" style="max-width:420px"><span>Search terms</span><input id="tq" type="search" placeholder="OEE, takt, safety stock…"></label>
       <dl class="glossary" id="gl"></dl>
     </section>`;
@@ -456,8 +355,8 @@
   function drillChart(list) {
     const W = 560, H = 180, pad = 28, bw = (W - pad) / Math.max(list.length, 1);
     return `<svg class="chart" viewBox="0 0 ${W} ${H + 24}" role="img" aria-label="Scores for your last ${list.length} brain-gym sets">
-      ${[0, 5, 10].map(v => `<line x1="${pad}" x2="${W}" y1="${H - v / 10 * (H - 10)}" y2="${H - v / 10 * (H - 10)}" stroke="#444" stroke-width="1"/><text x="${pad - 8}" y="${H - v / 10 * (H - 10) + 4}" font-size="12" text-anchor="end" fill="#bdbcb4">${v}</text>`).join('')}
-      ${list.map((d, i) => { const v = d.score / d.total * 10, h = v / 10 * (H - 10), x = pad + i * bw + bw * .2; return `<rect x="${x}" y="${H - h}" width="${bw * .6}" height="${h}" rx="2" fill="${v >= 8 ? '#d7ff3f' : v >= 5 ? '#b5a3ff' : '#ff7043'}"><title>${d.score} of ${d.total}</title></rect><text x="${x + bw * .3}" y="${H + 18}" font-size="11" text-anchor="middle" fill="#bdbcb4">${new Date(d.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</text>`; }).join('')}
+      ${[0, 5, 10].map(v => `<line x1="${pad}" x2="${W}" y1="${H - v / 10 * (H - 10)}" y2="${H - v / 10 * (H - 10)}" stroke="#333331" stroke-width="1"/><text x="${pad - 8}" y="${H - v / 10 * (H - 10) + 4}" font-size="12" text-anchor="end" fill="#a8a79f">${v}</text>`).join('')}
+      ${list.map((d, i) => { const v = d.score / d.total * 10, h = v / 10 * (H - 10), x = pad + i * bw + bw * .2; return `<rect x="${x}" y="${H - h}" width="${bw * .6}" height="${h}" rx="2" fill="${v >= 8 ? '#d7ff3f' : v >= 5 ? '#7d9431' : '#ff7043'}"><title>${d.score} of ${d.total}</title></rect><text x="${x + bw * .3}" y="${H + 18}" font-size="11" text-anchor="middle" fill="#a8a79f">${new Date(d.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</text>`; }).join('')}
     </svg>`;
   }
   function progress() {
