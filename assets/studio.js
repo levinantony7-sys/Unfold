@@ -27,8 +27,10 @@ const UNFOLD_STUDIO = (() => {
 
   /* ---------- rule-based raw notes -> 6 UNFOLD stages parser (zero paid AI) ---------- */
   function parseRawNotes(raw) {
-    const text = String(raw || '').replace(/\r\n/g, '\n').trim();
+    let text = String(raw || '').replace(/\r\n/g, '\n').trim();
     if (!text) return null;
+    // Split inline headings like "Context: ... Problem: ... Root cause: ..." onto separate blocks
+    text = text.replace(/\s+(?=(?:Context|Background|Problem|Challenge|Data|Findings?|Root\s+cause|Options?|Alternatives?|Recommend(?:ation|ed)?|Solution|Expected\s+impact|Impact|Learnings?|Takeaways?|Debrief)\s*:)/gi, '\n\n');
     const lines = text.split('\n');
     const titleLine = lines.find(l => l.trim() && !/^(url|source|http)/i.test(l.trim())) || 'Untitled case';
     const title = titleLine.replace(/^#+\s*/, '').replace(/^(title|case)\s*:\s*/i, '').trim().slice(0, 120);

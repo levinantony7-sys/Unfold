@@ -40,8 +40,8 @@ const UNFOLD_SHARE = (() => {
     ctx.strokeRect(x, y, w, h);
 
     if (kind === 'flow') {
-      const labels = ['STAGE 1', 'STAGE 2', 'BOTTLENECK', 'STAGE 4'];
-      const gap = w * 0.045;
+      const labels = ['STAGE 1', 'STAGE 2', 'CONSTRAINT', 'STAGE 4'];
+      const gap = w * 0.04;
       const bw = (w - gap * 5) / 4;
       const bh = h * 0.44;
       const by = y + (h - bh) / 2;
@@ -54,13 +54,19 @@ const UNFOLD_SHARE = (() => {
         ctx.fillRect(bx, by, bw, bh);
         ctx.strokeRect(bx, by, bw, bh);
         ctx.fillStyle = isBot ? '#ff7043' : '#a8a79f';
-        ctx.font = `500 ${Math.max(10, Math.round(h * 0.085))}px "DM Mono", monospace`;
-        ctx.fillText(lbl, bx + 10, by + bh * 0.56);
+        let fs = Math.max(9, Math.round(h * 0.08));
+        ctx.font = `500 ${fs}px "DM Mono", monospace`;
+        while (fs > 8 && ctx.measureText(lbl).width > bw - 12) {
+          fs -= 1;
+          ctx.font = `500 ${fs}px "DM Mono", monospace`;
+        }
+        const tw = ctx.measureText(lbl).width;
+        ctx.fillText(lbl, bx + (bw - tw) / 2, by + bh / 2 + fs * 0.35);
         if (i < 3) {
           ctx.strokeStyle = 'rgba(215,255,63,0.7)';
           ctx.beginPath();
-          ctx.moveTo(bx + bw + 4, by + bh / 2);
-          ctx.lineTo(bx + bw + gap - 4, by + bh / 2);
+          ctx.moveTo(bx + bw + 3, by + bh / 2);
+          ctx.lineTo(bx + bw + gap - 3, by + bh / 2);
           ctx.stroke();
         }
       });
