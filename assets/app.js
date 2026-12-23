@@ -35,6 +35,7 @@
   /* ---------- helpers ---------- */
   const inline = s => s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
   function md(text) {
+    if (typeof UNFOLD_VIZ !== 'undefined' && UNFOLD_VIZ.renderMd) return UNFOLD_VIZ.renderMd(text);
     return esc(text).split(/\n{2,}/).map(block => {
       const lines = block.split('\n');
       if (lines.every(l => /^- /.test(l))) return '<ul>' + lines.map(l => `<li>${inline(l.slice(2))}</li>`).join('') + '</ul>';
@@ -59,16 +60,26 @@
   /* ---------- router ---------- */
   let cleanup = [];
   const onLeave = fn => cleanup.push(fn);
-  const routes = { today, home, cases, case: caseView, gym, toolkit, progress, studio };
+  const routes = { today, home, perspectives: perspectivesList, perspective: perspectiveDetail, cases, case: caseView, gym, toolkit, progress, studio };
   function render() {
     cleanup.forEach(fn => fn()); cleanup = [];
     const [r, ...rest] = (location.hash.slice(1) || 'cases').split('/');
     const page = routes[r];
-    $$('[data-nav]').forEach(a => a.toggleAttribute('aria-current', a.dataset.nav === r || (r === 'case' && a.dataset.nav === 'cases')));
+    $$('[data-nav]').forEach(a => a.toggleAttribute('aria-current', a.dataset.nav === r || (r === 'case' && a.dataset.nav === 'cases') || (r === 'perspective' && a.dataset.nav === 'perspectives')));
     $$('[data-nav][aria-current]').forEach(a => a.setAttribute('aria-current', 'page'));
     window.scrollTo(0, 0);
     if (page) page(decodeURIComponent(rest.join('/'))); else notFound();
-    document.title = !page ? 'UNFOLD: case practice for operations leaders' : (main.querySelector('h1')?.textContent || 'UNFOLD') + ' | UNFOLD';
+    document.title = !page ? 'UNFOLD: think beyond the obvious' : (main.querySelector('h1')?.textContent || 'UNFOLD') + ' | UNFOLD';
+  }
+  function perspectivesList() {
+    PERSPECTIVES.renderIndex(main).then(() => {
+      document.title = (main.querySelector('h1')?.textContent || 'Perspectives') + ' | UNFOLD';
+    });
+  }
+  function perspectiveDetail(slug) {
+    PERSPECTIVES.renderDetail(main, slug, onLeave).then(() => {
+      document.title = (main.querySelector('h1')?.textContent || 'Perspective') + ' | UNFOLD';
+    });
   }
   window.addEventListener('hashchange', () => { render(); main.focus({ preventScroll: true }); });
   $('#skip').addEventListener('click', e => { e.preventDefault(); main.focus(); });
@@ -85,9 +96,11 @@
   /* ---------- shared pieces ---------- */
   function caseRow(c, i) {
     const st = statusOf(c.id), num = Number.isInteger(i) ? String(i + 1).padStart(2, '0') : '00';
+    const hasPersp = typeof PERSPECTIVES !== 'undefined' && PERSPECTIVES.findByCaseId(c.id);
+    const kind = c.sourceType === 'real' ? ' / Real-world' : '';
     return `<a class="entry" href="#case/${encodeURIComponent(c.id)}">
       <span class="entry-num"><span class="eyebrow">${num}</span><span class="lamp ${st}" role="img" aria-label="${STATUS_LABEL[st]}" title="${STATUS_LABEL[st]}"></span></span>
-      <div><span class="eyebrow">${esc(c.domain)} / ${esc(c.type)} / ${LEVELS[c.level]} / ${c.minutes} min${c.custom ? ' / Your case' : ''}</span><h3>${esc(c.title)}</h3><p>${esc(c.hook || '')}</p></div>
+      <div><span class="eyebrow">${esc(c.domain)} / ${esc(c.type)} / ${LEVELS[c.level]} / ${c.minutes} min${kind}${hasPersp ? ' / <span class="lime">Breakdown available</span>' : ''}${c.custom ? ' / Your case' : ''}</span><h3>${esc(c.title)}</h3><p>${esc(c.hook || '')}</p></div>
       <span class="entry-go" aria-hidden="true">↗</span>
     </a>`;
   }
@@ -166,12 +179,18 @@
     const c = findCase(id);
     if (!c) return notFound('That case isn\'t in the library. If it was a case you added, it may have been deleted.');
     const s = caseState(id);
+    const persp = typeof PERSPECTIVES !== 'undefined' ? PERSPECTIVES.findByCaseId(id) : null;
+    const srcBadge = c.sourceType === 'real'
+      ? `<span class="tag tag-real" title="${esc(c.sourceNote || '')}">Real-world · Sourced</span>`
+      : `<span class="tag tag-illustrative" title="${esc(c.sourceNote || 'Illustrative practice case')}">Illustrative case</span>`;
     let showTk = false, running = false, tick = null, saveT = null;
     main.innerHTML = `
     <section class="wrap case-head">
       <a class="back" href="#cases">Back to the library</a>
       <h1>${esc(c.title)}</h1>
-      <div class="case-tags"><span class="tag">${esc(c.domain)}</span><span class="tag">${esc(c.type)}</span>${levelBars(c.level)}${c.custom ? '<span class="tag">Your case</span>' : ''}</div>
+      <div class="case-tags"><span class="tag">${esc(c.domain)}</span><span class="tag">${esc(c.type)}</span>${srcBadge}${levelBars(c.level)}${c.custom ? '<span class="tag">Your case</span>' : ''}</div>
+      ${persp ? PERSPECTIVES.modeSwitch('solve', c.id, persp.slug) : ''}
+      <div id="case-mode-slot"></div>
       <div class="timer">
         <span class="timer-read" id="clock" role="timer" aria-label="Time spent">${clock(s.seconds)}</span>
         <span class="timer-target">Target ${c.minutes} min</span>
@@ -183,6 +202,14 @@
       <div class="brief"><h2>The brief</h2>${md(c.brief)}${(c.exhibits || []).map(exhibit).join('')}</div>
       <div class="questions"><h2>Questions</h2>${c.questions.map((q, i) => questionHTML(s, q, i)).join('')}<div class="wrapup" id="wrapup"></div></div>
     </section>`;
+    if (!persp && typeof PERSPECTIVES !== 'undefined') {
+      PERSPECTIVES.ensureLoaded().then(() => {
+        if (location.hash !== '#case/' + encodeURIComponent(id) && location.hash !== '#case/' + id) return;
+        const found = PERSPECTIVES.findByCaseId(id);
+        const slot = $('#case-mode-slot');
+        if (found && slot && !$('.mode-switch')) slot.outerHTML = PERSPECTIVES.modeSwitch('solve', c.id, found.slug);
+      });
+    }
 
     const persist = () => { clearTimeout(saveT); saveT = setTimeout(save, 400); };
     const paint = () => { const el = $('#clock'); el.textContent = clock(s.seconds); el.classList.toggle('over', s.seconds > c.minutes * 60); };
@@ -754,5 +781,11 @@ Use realistic numbers and check every calculation in the answers. Do not present
     const ex = $('#expcases'); if (ex) ex.onclick = () => download(JSON.stringify(S.custom, null, 2), 'unfold-my-cases.json');
   }
 
+  if (typeof PERSPECTIVES !== 'undefined') {
+    PERSPECTIVES.ensureLoaded().then(() => {
+      const r = (location.hash.slice(1) || 'cases').split('/')[0];
+      if (r === 'cases') cases();
+    });
+  }
   render();
 })();

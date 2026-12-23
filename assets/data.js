@@ -555,6 +555,12 @@ Show trends against a 90-day target path. Leading measures (schedule adherence, 
 }
 ];
 
+// Label built-in practice cases transparently without modifying case content.
+CASES.forEach(c => {
+  if (!c.sourceType) c.sourceType = 'illustrative';
+  if (!c.sourceNote) c.sourceNote = 'Illustrative practice case with constructed numbers for structured operations practice.';
+});
+
 const FRAMEWORKS = [
   { id: 'issuetree', name: 'Issue tree and MECE', when: 'Breaking any problem into parts you can analyse.',
     body: `Write the question at the top, then split it into branches that are **mutually exclusive** (no overlap) and **collectively exhaustive** (nothing missing).

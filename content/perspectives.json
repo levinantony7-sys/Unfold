@@ -1,0 +1,316 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "items": [
+    {
+      "slug": "breeze-electricals-bottleneck",
+      "caseId": "fan-bottleneck",
+      "title": "Breeze Electricals — Factory Bottleneck",
+      "subtitle": "When more production creates less output",
+      "question": "Why does pushing every stage flat out leave a plant shipping 28% short of demand?",
+      "domain": "Manufacturing",
+      "type": "Diagnostic",
+      "sourceType": "illustrative",
+      "sourceLabel": "Illustrative case",
+      "sourceNote": "Constructed numbers from the UNFOLD Case Library for first-principles operations practice. Not a real company disclosure.",
+      "publishedAt": "2026-12-23",
+      "readMinutes": 6,
+      "author": "Levin K. Antony",
+      "summary": "A ceiling-fan plant runs every stage at full tilt to chase 1,000 fans a day, yet only 720 ship and 1,400 sit half-built on the floor. Following the flow reveals why a ₹35,000 fix outperforms overtime and new machines.",
+      "heroMetrics": [
+        { "value": "720 / 1,000", "label": "Fans shipped vs daily demand", "tone": "orange" },
+        { "value": "1,400", "label": "Half-built fans trapped in WIP", "tone": "neutral" },
+        { "value": "₹63,000/day", "label": "Contribution upside from ₹35k fix", "tone": "lime" }
+      ],
+      "frameworks": ["toc", "littles", "smed", "quality"],
+      "sections": [
+        {
+          "id": "context",
+          "stage": "U",
+          "stageLabel": "Understand",
+          "heading": "The business context",
+          "kind": "context",
+          "body": "Breeze Electricals assembles ceiling fans inside a single plant running one 480-minute shift. Demand has climbed to **1,000 fans a day**. Responding the instinctive way, the plant manager pushed every department to run flat out.\n\nThe result is a familiar shop-floor paradox: **shipped output is stuck at 720 fans a day**, the floor is congested with **1,400 half-finished fans**, and leadership is wondering why higher effort is producing more clutter instead of more shipments.\n\nConstraints matter here: there is no budget for new machines, extra headcount or overtime. Only **₹50,000** is available for targeted improvements, and each fan shipped contributes **₹450**."
+        },
+        {
+          "id": "problem",
+          "stage": "N",
+          "stageLabel": "Narrow",
+          "heading": "Problem statement",
+          "kind": "problem",
+          "body": "Close the **280 fans/day gap** between demand (1,000) and shipped output (720) — or prove how far the current ₹50,000 budget can take the plant — without adding capital equipment, permanent staff or overtime.\n\nBefore spending a rupee, we have to answer one structural question: **which exact stage sets the ceiling for the entire plant?**"
+        },
+        {
+          "id": "data",
+          "stage": "F",
+          "stageLabel": "Find",
+          "heading": "Relevant data & process flow",
+          "kind": "analysis",
+          "attribution": "analysis",
+          "body": "When you line the four stages up side by side instead of looking at each department in isolation, the distortion jumps off the page. Upstream stages feed the floor faster than the single test rig can clear good units; Packing downstream waits with 40% idle time.",
+          "visuals": [
+            {
+              "type": "process-flow",
+              "title": "Daily plant flow vs 1,000 fan/day demand",
+              "caption": "Output is governed by Testing: 800 attempts × 90% first-pass yield = 720 good fans/day. Upstream excess feeds the queue; downstream capacity waits idle.",
+              "demand": 1000,
+              "nodes": [
+                { "name": "Winding", "metric": "1,100 / day", "sub": "Two machines", "status": "excess", "note": "+50/day over assembly" },
+                { "name": "Assembly", "metric": "1,050 / day", "sub": "Full shift", "status": "excess", "note": "+330/day piling into test" },
+                { "name": "Testing", "metric": "720 good / day", "sub": "800 attempts × 90% yield", "status": "bottleneck", "note": "Single rig · Constraint" },
+                { "name": "Packing", "metric": "1,200 cap", "sub": "~40% idle time", "status": "idle", "note": "Starved by Testing" }
+              ]
+            },
+            {
+              "type": "comparison-bars",
+              "title": "Why fans fail first-time testing",
+              "caption": "60% of all failures come from a single preventable error at assembly — reversed wiring polarity — which a ₹30,000 error-proofing jig eliminates.",
+              "unit": "%",
+              "max": 70,
+              "bars": [
+                { "label": "Wiring polarity reversed", "value": 60, "note": "₹30,000 jig removes entirely", "tone": "lime" },
+                { "label": "Noise or vibration", "value": 25, "note": "Investigate separately", "tone": "neutral" },
+                { "label": "Cosmetic damage", "value": 15, "note": "Handling / WIP crowding", "tone": "orange" }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "root-cause",
+          "stage": "F",
+          "stageLabel": "Root cause",
+          "heading": "Why working harder made the floor worse",
+          "kind": "analysis",
+          "attribution": "analysis",
+          "body": "Three reinforcing mechanics explain both the output ceiling and the crowding:\n\n- **A single capacity + yield constraint:** The test rig runs 420 productive minutes out of a 480-minute shift (40 min lost to operator breaks, 20 min to shift-start calibration). At ~1.9 attempts per minute, it executes 800 attempts/day. Because 10% fail first time and cycle back for rework, only **720 good fans** leave Testing.\n- **Over-release from non-bottlenecks:** Assembly pushes **1,050 new fans/day** toward a gate that clears 720. The queue ahead of Testing grows by roughly **330 fans every single day**, while Winding overproduces by another 50.\n- **WIP converts directly into lead time:** By Little's Law (`WIP ÷ Throughput`), 1,400 fans ÷ 720 fans/day = **~1.9 days of flow time** — and climbing. At +330 fans/day, WIP would cross 3,000 fans within five working days, increasing handling damage and cash tied up on the floor.\n\n> An hour lost at the bottleneck is an hour lost for the entire plant. An hour gained anywhere else is a mirage that only adds inventory."
+        },
+        {
+          "id": "options",
+          "stage": "O",
+          "stageLabel": "Options",
+          "heading": "Alternative solutions & trade-offs",
+          "kind": "options",
+          "attribution": "analysis",
+          "body": "With ₹50,000 on hand and a 280 fan/day gap, four paths compete for attention. Comparing them against **constraint impact**, **cost**, and **operational risk** makes the sequencing obvious.",
+          "visuals": [
+            {
+              "type": "tradeoff-matrix",
+              "title": "Decision matrix: comparing intervention options",
+              "columns": ["Option", "Upfront cost", "Output effect", "Trade-off / limitation"],
+              "rows": [
+                {
+                  "label": "Keep pushing all stages flat out",
+                  "cells": ["₹0", "0 extra fans", "WIP grows ~330/day; higher damage and cash lock-up."],
+                  "tone": "orange"
+                },
+                {
+                  "label": "Run overtime across the plant",
+                  "cells": ["Recurring wage cost", "Modest, costly", "Violates budget rule and still pays idle upstream/downstream hours."],
+                  "tone": "neutral"
+                },
+                {
+                  "label": "Protect rig + calibration kit + polarity jig + DBR",
+                  "cells": ["₹35,000", "+140 fans/day (→ 860)", "Still 140 short of 1,000/day demand, but frees immediate cash to justify next step."],
+                  "tone": "lime"
+                },
+                {
+                  "label": "Add a second test rig",
+                  "cells": ["CapEx (beyond ₹50k)", "Clears remaining 140+ gap", "Right strategic move only after exploiting the existing rig first."],
+                  "tone": "neutral"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "recommendation",
+          "stage": "L",
+          "stageLabel": "Lay out",
+          "heading": "My recommended plan",
+          "kind": "recommendation",
+          "attribution": "analysis",
+          "body": "Apply Theory of Constraints in strict sequence — **exploit and subordinate before elevating**:\n\n1. **Stop losing bottleneck minutes (₹5,000):** Cross-cover the 40-minute operator break using idle capacity from Packing (40% idle, ₹0 cost). Deploy the **₹5,000 pre-staged calibration kit** to trim start-up calibration from 20 to 10 minutes. Running time rises from **420 → 470 min** (~895 attempts/day).\n2. **Stop testing bad work (₹30,000):** Fit the error-proofing polarity jig at Assembly to eliminate the 60% failure cause. First-pass yield jumps from **90% → 96%**.\n3. **Gate release with Drum-Buffer-Rope (₹0):** Pace Assembly strictly to the test rig's rhythm. Maintain a protective buffer of roughly half a day (~400 fans) ahead of Testing and steadily draw down the bloated 1,400-fan WIP.\n\n**Then** — once these numbers stabilise — take the **remaining 140 fan/day shortfall** to the owner with hard throughput proof to fund a second test rig."
+        },
+        {
+          "id": "impact",
+          "stage": "L",
+          "stageLabel": "Expected impact",
+          "heading": "Quantified impact & interactive sensitivity",
+          "kind": "impact",
+          "attribution": "illustrative-model",
+          "body": "Because this is an illustrative case, the figures below represent **modeled operational impact** from the case assumptions — not audited results from a live factory. Test each lever below to see how uptime and yield compound at the constraint.",
+          "visuals": [
+            {
+              "type": "fan-simulator",
+              "title": "Test-rig constraint simulator",
+              "caption": "Modeled using the exact case rate (800 attempts ÷ 420 min ≈ 1.905 attempts/min), ₹450 contribution/fan, and 1,000 fans/day demand."
+            }
+          ]
+        },
+        {
+          "id": "learnings",
+          "stage": "D",
+          "stageLabel": "Debrief",
+          "heading": "Key learnings",
+          "kind": "learnings",
+          "body": "- **Local efficiency can hurt global output.** Maximising Winding and Assembly utilisation without checking Testing simply converts working capital into congestion.\n- **Quality upstream is hidden capacity.** Lifting first-pass yield at the bottleneck from 90% to 96% creates good units just as surely as buying machine time — often at a fraction of the cost.\n- **Translate WIP into days.** Executives rarely feel urgency about \"1,400 units\"; saying \"1.9 days of flow time and rising by half a day every 24 hours\" moves decisions.\n- **Exploit before buying CapEx.** Squeezing ₹63,000/day of extra contribution out of ₹35,000 earns the credibility needed to propose a second rig."
+        }
+      ],
+      "references": [
+        { "title": "UNFOLD Case Library — Breeze Electricals (fan-bottleneck)", "detail": "Source of all case figures, shift times, failure shares and ₹50,000 constraint budget. Marked as illustrative." },
+        { "title": "Theory of Constraints & Drum-Buffer-Rope", "detail": "Conceptual lens applied to identify, exploit and subordinate around the testing constraint (E. M. Goldratt)." },
+        { "title": "Little's Law (WIP = Throughput × Flow Time)", "detail": "Used to convert the 1,400-fan floor queue into an estimated ~1.9-day lead time." }
+      ]
+    },
+    {
+      "slug": "nila-pumps-make-or-buy",
+      "caseId": "make-or-buy",
+      "title": "Nila Pumps — Make or Buy",
+      "subtitle": "The supplier is ₹40 cheaper. Or is it?",
+      "question": "A supplier quotes ₹200 against your ₹240 costing sheet. Is ₹20 lakh really waiting to be saved?",
+      "domain": "Procurement",
+      "type": "Decision",
+      "sourceType": "illustrative",
+      "sourceLabel": "Illustrative case",
+      "sourceNote": "Constructed numbers from the UNFOLD Case Library for make-or-buy and relevant-costing practice. Not a real company disclosure.",
+      "publishedAt": "2026-12-23",
+      "readMinutes": 5,
+      "author": "Levin K. Antony",
+      "summary": "A costing sheet claims switching 50,000 impeller housings to an outside supplier saves ₹20 lakh a year. Stripping out non-avoidable overhead flips the conclusion — until you price the freed casting line.",
+      "heroMetrics": [
+        { "value": "₹195 vs ₹200", "label": "Avoidable cost vs supplier quote", "tone": "lime" },
+        { "value": "−₹2.5L / yr", "label": "True effect of buying alone", "tone": "orange" },
+        { "value": "+₹5.5L / yr", "label": "Net gain with valve body", "tone": "lime" }
+      ],
+      "frameworks": ["makebuy", "unitecon"],
+      "sections": [
+        {
+          "id": "context",
+          "stage": "U",
+          "stageLabel": "Understand",
+          "heading": "The business context",
+          "kind": "context",
+          "body": "Nila Pumps casts **50,000 impeller housings a year** on its internal casting line. According to the company's costing system, each housing costs **₹240**.\n\nAn external supplier has offered a two-year contract at **₹200 delivered**. Looking at the ₹40 spread across 50,000 units, the CFO wants to outsource immediately: *\"That's ₹20 lakh a year saved.\"*\n\nAt the same time, the commercial team has flagged a second option: if the casting line were freed up, it could produce a new **valve body worth ₹8 lakh a year in contribution**."
+        },
+        {
+          "id": "problem",
+          "stage": "N",
+          "stageLabel": "Narrow",
+          "heading": "Problem statement",
+          "kind": "problem",
+          "body": "Two separate questions get dangerously tangled into one when people rely on headline unit cost:\n\n1. **On cost alone**, is the ₹200 quote genuinely cheaper than making the housing in-house?\n2. **Including opportunity cost and supply risk**, should Nila Pumps switch — and under what exact conditions?"
+        },
+        {
+          "id": "data",
+          "stage": "F",
+          "stageLabel": "Find",
+          "heading": "Separating real cash savings from allocation",
+          "kind": "analysis",
+          "attribution": "analysis",
+          "body": "Costing sheets exist to value inventory, not to make sourcing decisions. The only numbers that belong in a make-or-buy comparison are **avoidable costs** — spending that actually disappears when production stops.\n\nOf the ₹60 allocated fixed overhead per unit (₹30 lakh total covering rent, depreciation and management), **only one dedicated shift supervisor (₹7.5 lakh ÷ 50,000 = ₹15/unit) goes away**. The remaining **₹45/unit (₹22.5 lakh/year) stays on the P&L either way**.",
+          "visuals": [
+            {
+              "type": "waterfall",
+              "title": "In-house relevant cost vs ₹200 supplier quote (₹ / unit)",
+              "caption": "Avoidable in-house cost totals ₹195/unit. The extra ₹45 of allocated overhead does not disappear when outsourcing, creating a false ₹20L savings illusion.",
+              "unit": "₹",
+              "referenceLine": { "value": 200, "label": "Supplier quote ₹200" },
+              "steps": [
+                { "label": "Material", "value": 120, "kind": "add" },
+                { "label": "Direct labour", "value": 40, "kind": "add" },
+                { "label": "Variable OH", "value": 20, "kind": "add" },
+                { "label": "Supervisor", "value": 15, "kind": "add" },
+                { "label": "Avoidable", "value": 195, "kind": "total" },
+                { "label": "Unavoidable OH", "value": 45, "kind": "fixed" },
+                { "label": "Book cost", "value": 240, "kind": "muted" }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "root-cause",
+          "stage": "F",
+          "stageLabel": "Root cause",
+          "heading": "Why the CFO's ₹20 lakh disappears — and flips",
+          "kind": "analysis",
+          "attribution": "analysis",
+          "body": "The error is textbook **full-cost fallacy**: treating shared overhead allocations as if they shrink proportionally with a single part's volume.\n\n- **Relevant in-house cost:** ₹120 material + ₹40 contract labour + ₹20 variable overhead + ₹15 avoidable supervisor = **₹195/unit**.\n- **Gap vs supplier quote:** ₹195 − ₹200 = **₹5/unit cheaper in-house**. Buying alone *costs* **₹2.5 lakh more per year** (₹5 × 50,000), not ₹20 lakh less.\n- **Enter opportunity cost:** If the freed line builds the new valve body generating **₹8 lakh/year contribution**, the total swing becomes `−₹2.5L + ₹8L = +₹5.5 lakh/year` in favour of buying."
+        },
+        {
+          "id": "options",
+          "stage": "O",
+          "stageLabel": "Options",
+          "heading": "Alternative paths & non-financial trade-offs",
+          "kind": "options",
+          "attribution": "analysis",
+          "body": "Once opportunity cost enters the frame, the decision is no longer \"₹240 vs ₹200\" — it is a **conditional capacity allocation** paired with supplier-risk management.",
+          "visuals": [
+            {
+              "type": "decision-tree",
+              "title": "Make-or-buy decision structure",
+              "caption": "Outsourcing only beats internal manufacturing when the freed casting line is redeployed into higher-contribution work.",
+              "root": { "label": "50,000 impeller housings", "sub": "Avoidable ₹195 vs quote ₹200" },
+              "branches": [
+                {
+                  "label": "Make in-house",
+                  "sub": "No valve body on line",
+                  "outcome": "Baseline · saves ₹2.5L vs buying alone",
+                  "tone": "neutral"
+                },
+                {
+                  "label": "Buy — line sits idle",
+                  "sub": "No replacement product",
+                  "outcome": "−₹2.5L / year net loss",
+                  "tone": "orange"
+                },
+                {
+                  "label": "Buy + valve body",
+                  "sub": "Redeploy freed line (+₹8L)",
+                  "outcome": "+₹5.5L / year net gain",
+                  "tone": "lime"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "recommendation",
+          "stage": "L",
+          "stageLabel": "Lay out",
+          "heading": "My recommendation to the CFO",
+          "kind": "recommendation",
+          "attribution": "analysis",
+          "body": "**Buy the impeller housings — but strictly on one condition: that the new valve body is confirmed onto the freed casting line.** Without that redeployment, keep manufacturing in-house.\n\nBefore signing the two-year contract, address five non-financial risks that never show up on a cost sheet:\n\n- **Casting quality & consistency:** Run a qualification batch with explicit acceptance criteria and defect penalties.\n- **Single-source dependency:** Qualify a backup vendor before shutting the line down.\n- **Year-3 price hike risk:** Once internal capability winds down, the supplier gains leverage. **Retain the casting pattern and tooling** so restarting remains credible.\n- **Know-how & IP leakage:** Put clear IP and drawing-ownership terms in the agreement.\n- **Team transition:** Handle contract labour release fairly and align the plant team around the higher-value valve body ramp."
+        },
+        {
+          "id": "impact",
+          "stage": "L",
+          "stageLabel": "Expected impact",
+          "heading": "Expected financial swing & sensitivity",
+          "kind": "impact",
+          "attribution": "illustrative-model",
+          "body": "Modeled from the illustrative case assumptions. Use the controls below to test where the decision flips if the supplier raises the quote at renewal or if the valve body delivers less contribution than forecast.",
+          "visuals": [
+            {
+              "type": "makebuy-simulator",
+              "title": "Make-or-buy flip-point simulator",
+              "caption": "Fixed baseline: 50,000 units/year, ₹195/unit avoidable in-house cost. Adjust supplier quote and replacement contribution to see the exact break-even."
+            }
+          ]
+        },
+        {
+          "id": "learnings",
+          "stage": "D",
+          "stageLabel": "Debrief",
+          "heading": "Key learnings",
+          "kind": "learnings",
+          "body": "- **Unit costs lie to decision-makers.** Always rebuild the comparison from avoidable cash flows instead of trusting allocated ERP/accounting rates.\n- **Idle capacity has zero opportunity cost; scarce capacity does not.** The exact same supplier quote flips from bad to good depending on what fills the freed line.\n- **Write the condition into the recommendation.** \"Buy\" is fragile; \"Buy *only if* the valve body takes the line, and keep our tooling\" is an operator's decision.\n- **Price the contract exit, not just Year 1.** A two-year low quote is only a win if you still have negotiating power in Year 3."
+        }
+      ],
+      "references": [
+        { "title": "UNFOLD Case Library — Nila Pumps (make-or-buy)", "detail": "Source of all unit costs, allocated fixed overhead, shift supervisor cost, and ₹8L valve-body contribution. Marked as illustrative." },
+        { "title": "Relevant costing & opportunity cost", "detail": "Standard managerial accounting principle separating avoidable vs unavoidable fixed overhead in sourcing decisions." }
+      ]
+    }
+  ]
+}
