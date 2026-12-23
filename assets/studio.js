@@ -30,27 +30,28 @@ const UNFOLD_STUDIO = (() => {
     let text = String(raw || '').replace(/\r\n/g, '\n').trim();
     if (!text) return null;
     // Split inline headings like "Context: ... Problem: ... Root cause: ..." onto separate blocks
-    text = text.replace(/\s+(?=(?:Context|Background|Problem|Challenge|Data|Findings?|Root\s+cause|Options?|Alternatives?|Recommend(?:ation|ed)?|Solution|Expected\s+impact|Impact|Learnings?|Takeaways?|Debrief)\s*:)/gi, '\n\n');
+    text = text.replace(/([.!?]|\s)\s+(?=(?:Expected\s+impact|Root\s+cause|Context|Background|Problem|Challenge|Data|Findings?|Options?|Alternatives?|Recommend(?:ation|ed)?|Solution|Learnings?|Takeaways?|Debrief)\s*:)|([.!?])\s+(?=Impact\s*:)/gi, '$1$2\n\n');
     const lines = text.split('\n');
     const titleLine = lines.find(l => l.trim() && !/^(url|source|http)/i.test(l.trim())) || 'Untitled case';
     const title = titleLine.replace(/^#+\s*/, '').replace(/^(title|case)\s*:\s*/i, '').trim().slice(0, 120);
     const urlMatch = text.match(/https?:\/\/[^\s)]+/);
 
     const out = blankStageMap();
-    const bucket = {
-      U: /(context|background|overview|company|situation|constraint|objective|about)/i,
-      N: /(problem|challenge|central question|issue|gap|why is|bottleneck question)/i,
-      F: /(data|finding|metric|number|figure|root cause|cause|analysis|hypothesis|evidence|queue|wip|cost|margin|lead time)/i,
-      O: /(option|alternative|trade[- ]?off|scenario|compare|versus|\bvs\b)/i,
-      L: /(recommend|solution|plan|implement|action|expected impact|impact|payback|outcome|result)/i,
-      D: /(learn|takeaway|framework|lesson|debrief|reflect|principle)/i
-    };
+    const bucket = [
+      ['D', /^(learn|takeaway|framework|lesson|debrief|reflect|principle)/i],
+      ['L', /^(recommend|solution|plan|implement|action|expected\s+impact|impact|payback|outcome|result)/i],
+      ['O', /^(option|alternative|trade[- ]?off|scenario|compare)/i],
+      ['F', /^(root\s+cause|data|finding|metric|number|figure|cause|analysis|hypothesis|evidence|queue|wip|cost|margin|lead\s+time)/i],
+      ['N', /^(problem|challenge|central\s+question|issue|gap|why\s+is)/i],
+      ['U', /^(context|background|overview|company|situation|constraint|objective|about)/i]
+    ];
     let current = 'U';
     const paragraphs = text.split(/\n{2,}/).map(p => p.trim()).filter(Boolean);
     paragraphs.forEach((p, idx) => {
       if (idx === 0 && p.replace(/^#+\s*/, '').trim() === title) return;
-      const head = p.split('\n')[0].replace(/^#+\s*/, '');
-      const hit = Object.entries(bucket).find(([, re]) => re.test(head.slice(0, 48)));
+      const headLine = p.split('\n')[0].replace(/^#+\s*/, '').trim();
+      const labelPart = headLine.includes(':') ? headLine.split(':')[0].trim() : headLine.slice(0, 32);
+      const hit = bucket.find(([, re]) => re.test(labelPart));
       if (hit) current = hit[0];
       out[current] = out[current] ? out[current] + '\n\n' + p : p;
     });
