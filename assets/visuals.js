@@ -116,6 +116,7 @@ const UNFOLD_VIZ = (() => {
       <div class="wf-wrap">
         <svg class="wf-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(v.title)}">
           ${ticks.map(t => `<line x1="${padL}" x2="${W - padR}" y1="${yOf(t)}" y2="${yOf(t)}" stroke="rgba(245,244,237,0.1)" stroke-width="1"/><text x="${padL - 8}" y="${yOf(t) + 4}" font-size="11" text-anchor="end" fill="#a8a79f">${esc(unit)}${t}</text>`).join('')}
+          ${v.referenceLine ? `<line x1="${padL}" x2="${W - padR}" y1="${refY}" y2="${refY}" stroke="#f5f4ed" stroke-dasharray="5 4" stroke-width="1.25" opacity="0.65"/>` : ''}
           ${bars.map((b, i) => {
             const x = padL + i * slot + (slot - bw) / 2;
             const y = yOf(b.y1);
@@ -127,12 +128,11 @@ const UNFOLD_VIZ = (() => {
               : '';
             return `${conn}
               <rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="4" fill="${fill}"/>
-              <text x="${x + bw / 2}" y="${y - 8}" font-size="11" text-anchor="middle" fill="#f5f4ed" font-weight="500">${esc(valLabel)}</text>
+              <text x="${x + bw / 2}" y="${y - 8}" font-size="11" text-anchor="middle" fill="#f5f4ed" font-weight="500" style="paint-order:stroke;stroke:#1d1d1b;stroke-width:4px;stroke-linejoin:round">${esc(valLabel)}</text>
               <text x="${x + bw / 2}" y="${H - padB + 18}" font-size="11" text-anchor="middle" fill="#a8a79f">${esc(b.label)}</text>`;
           }).join('')}
-          ${v.referenceLine ? `<line x1="${padL}" x2="${W - padR}" y1="${refY}" y2="${refY}" stroke="#f5f4ed" stroke-dasharray="5 4" stroke-width="1.5" opacity="0.8"/>
-            <rect x="${padL + 6}" y="${refY - 20}" width="136" height="17" rx="4" fill="#141414" stroke="rgba(245,244,237,0.3)" stroke-width="0.8"/>
-            <text x="${padL + 13}" y="${refY - 8}" font-size="10.5" fill="#f5f4ed">${esc(v.referenceLine.label)}</text>` : ''}
+          ${v.referenceLine ? `<rect x="${padL + 6}" y="${refY - 22}" width="138" height="18" rx="4" fill="#141414" stroke="rgba(245,244,237,0.32)" stroke-width="0.9"/>
+            <text x="${padL + 13}" y="${refY - 9}" font-size="10.5" fill="#f5f4ed">${esc(v.referenceLine.label)}</text>` : ''}
         </svg>
       </div>
       <div class="wf-legend">
