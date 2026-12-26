@@ -224,7 +224,7 @@
     if (calm.matches) { clock = 9; frame(); }
     last = performance.now(); wake();
     new ResizeObserver(() => { size(); frame(); }).observe(host);
-    new IntersectionObserver(([e]) => { seen = e.isIntersecting; last = performance.now(); wake(); }).observe(host);
+    new IntersectionObserver(es => { seen = es.at(-1).isIntersecting; last = performance.now(); wake(); }).observe(host);
     document.addEventListener('visibilitychange', () => { last = performance.now(); wake(); });
     calm.addEventListener('change', () => { if (calm.matches) { clock = Math.max(clock, 9); requestAnimationFrame(frame); } else { last = performance.now(); wake(); } });
     host.closest('section').addEventListener('pointermove', e => { if (e.pointerType === 'mouse') mouse = [e.clientX, e.clientY]; }); host.closest('section').addEventListener('pointerleave', () => { mouse = null; });

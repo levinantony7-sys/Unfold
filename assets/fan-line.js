@@ -32,16 +32,16 @@ window.UNFOLD_FANS = (() => {
   const turned = (src, a) => { const c = Math.cos(a), s = Math.sin(a), o = []; for (let i = 0; i < src.length; i += 6) o.push(src[i], src[i + 1] * c - src[i + 2] * s, src[i + 1] * s + src[i + 2] * c, src[i + 3], src[i + 4] * c - src[i + 5] * s, src[i + 4] * s + src[i + 5] * c); return o; };
   function mesh(id, data) { const a = new Float32Array(data), vao = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); [0, 1].forEach(i => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 24, i * 12); }); gl.bindBuffer(gl.ARRAY_BUFFER, inst); for (let i = 2; i < 7; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribDivisor(i, 1); } M[id] = { vao, n: a.length / 6 }; }
   function rbox(cx, cy, cz, sx, sy, sz, q = .08, out = []) {   // a box with soft edges
-    const c = [cx, cy, cz], H = [sx / 2, sy / 2, sz / 2], steps = v => [-v, -v + q * .3, -v + q, v - q, v - q * .3, v];
+    const c = [cx, cy, cz], H = [sx / 2, sy / 2, sz / 2], small = q < .09, steps = v => small ? [-v, -v + q, v - q, v] : [-v, -v + q * .3, -v + q, v - q, v - q * .3, v], N = small ? 3 : 5;
     for (let ax = 0; ax < 3; ax++) for (const sg of [-1, 1]) { const u = (ax + 1) % 3, v = (ax + 2) % 3, A = steps(H[u]), B = steps(H[v]);
       const at = (a, b) => { const p = []; p[ax] = sg * H[ax]; p[u] = a; p[v] = b; const inn = p.map((x, i) => clamp(x, -H[i] + q, H[i] - q)), n = norm(p.map((x, i) => x - inn[i])); return [...inn.map((x, i) => x + n[i] * q + c[i]), ...n]; };
-      for (let a = 0; a < 5; a++) for (let b = 0; b < 5; b++) { const p = at(A[a], B[b]), r = at(A[a + 1], B[b]), t = at(A[a + 1], B[b + 1]), o = at(A[a], B[b + 1]); out.push(...p, ...r, ...t, ...p, ...t, ...o); } }
+      for (let a = 0; a < N; a++) for (let b = 0; b < N; b++) { const p = at(A[a], B[b]), r = at(A[a + 1], B[b]), t = at(A[a + 1], B[b + 1]), o = at(A[a], B[b + 1]); out.push(...p, ...r, ...t, ...p, ...t, ...o); } }
     return out;
   }
   const BELTS = { A: [X[0] - 2.6, X[1] + 1.5], Q: [X[1] + 1.7, X[3] + 1.9], S: [X[3] + 2.1, PACK + .75] };
   function meshes() {
     // the motor's winding: a steel core with twelve teeth and a copper coil on each
-    for (const [tail, a, b, rings] of [['', 16, 5, 5], ['S', 8, 4, 3]]) {
+    for (const [tail, a, b, rings] of [['', 12, 4, 5], ['S', 8, 4, 3]]) {
     const core = lathe(round(-.34, .34, .62, .05), tail ? 20 : 40), coils = [];
     for (let t = 0; t < 12; t++) {
       const one = [], tooth = grid(1, 16, (u, v) => { const a = v * TAU, q = k => Math.sign(k) * Math.pow(Math.abs(k), .25); return [q(Math.cos(a)) * .3, q(Math.sin(a)) * .11, .5 + u * .86]; });
@@ -89,7 +89,7 @@ window.UNFOLD_FANS = (() => {
   const project = p => { const q = cam[3] * p[0] + cam[7] * p[1] + cam[11] * p[2] + cam[15]; return [((cam[0] * p[0] + cam[4] * p[1] + cam[8] * p[2] + cam[12]) / q + 1) / 2 * w, (1 - (cam[1] * p[0] + cam[5] * p[1] + cam[9] * p[2] + cam[13]) / q) / 2 * h]; };
 
   /* ---------- GL ---------- */
-  let prog, shade, fbo; const U = {}, V = {}, SM = 1536;
+  let prog, shade, fbo, kept, keptFor = ''; const U = {}, V = {}, SM = 1024;
   function setup() {
     const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, '#version 300 es\nprecision highp float;\n' + s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o)); return o; };
     const link = (v, f, u, names) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p)); names.forEach(k => u[k] = gl.getUniformLocation(p, k)); return p; };
@@ -97,7 +97,7 @@ window.UNFOLD_FANS = (() => {
       precision highp sampler2DShadow;in vec3 vn,vp,lp;in vec4 vs,vt;uniform sampler2DShadow dep;uniform vec3 light,eye;uniform float metal,day;uniform int kind;out vec4 o;
       float shadow(float w){vec3 q=vs.xyz*.5+.5;float s=0.;for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)s+=texture(dep,vec3(q.xy+vec2(x,y)*w,q.z-.0035));return s/9.;}
       void main(){vec3 col=vt.rgb;float alpha=vt.a;
-        if(kind==1){o=vec4(col*mix(.83,1.,shadow(.0024)),1.);return;}
+        if(kind==1){vec3 q=vs.xyz*.5+.5;q.z-=.0035;float s=0.;for(int i=0;i<4;i++)s+=texture(dep,vec3(q.xy+(vec2(i&1,i>>1)-.5)*.0026,q.z));o=vec4(col*mix(.83,1.,s*.25),1.);return;}
         vec3 c=col,v=normalize(eye-vp),n=normalize(vn);if(dot(n,v)<0.)n=-n;float glow=0.;
         if(kind==2&&n.z>.8){float a=fract((lp.x+abs(lp.y)*.35-day)/.9);c=mix(c,vec3(.31,.33,.3),smoothstep(.0,.04,a)*smoothstep(.2,.16,a));}
         if(kind==5&&abs(lp.x)<.055)c=vec3(.93,.86,.72);
@@ -106,17 +106,17 @@ window.UNFOLD_FANS = (() => {
         vec3 plain=c*(.5+.16*n.z+.56*df*s)+(.05+.4*fr)*sky*.5+box*.22*s,met=c*(.22+.72*sky+.3*df*s)+(c*.6+.4)*(box*.7*s+strip*.35)+fr*.25;
         o=vec4(min(mix(mix(plain,met,metal),c,glow),1.),alpha);}`, U, ['cam', 'sun', 'mod', 'dep', 'light', 'eye', 'metal', 'day', 'kind']);
     shade = link('layout(location=0) in vec3 p;layout(location=2) in mat4 mod;uniform mat4 sun;void main(){gl_Position=sun*mod*vec4(p,1.);}', 'void main(){}', V, ['sun']);
-    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, SM, SM);
+    const depth = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, SM, SM);
     [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([a, b]) => gl.texParameteri(gl.TEXTURE_2D, a, b));
-    fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, t, 0); gl.drawBuffers([gl.NONE]); gl.enable(gl.DEPTH_TEST); meshes();
+    const o = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, o); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, t, 0); gl.drawBuffers([gl.NONE]); return o; }; kept = depth(); fbo = depth(); gl.enable(gl.DEPTH_TEST); meshes();
   }
 
   /* ---------- one frame ---------- */
   const flat = (x, y, z, s = 1, a = 0) => { const c = Math.cos(a) * s, q = Math.sin(a) * s; return new Float32Array([0, 0, s, 0, c, q, 0, 0, -q, c, 0, 0, x, y, z, 1]); };        // lying on the belt
   const front = (x, y, z, s = 1, a = 0) => { const c = Math.cos(a) * s, q = Math.sin(a) * s; return new Float32Array([0, -s, 0, 0, c, 0, q, 0, -q, 0, c, 0, x, y, z, 1]); };     // facing you
   const put = (x = 0, y = 0, z = 0) => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]);
-  let list = [];
-  const add = (id, m, col, metal = 0, more) => list.push({ id, m, col, metal, ...more });
+  let list = [], live = false;
+  const add = (id, m, col, metal = 0, more) => list.push({ id, m, col, metal, live, ...more });
   const FAN = .36, GAP = 2.45, blend = (a, b, k) => a.map((v, i) => mix(v, b[i], k));
   const fan = (m, wait, tail = 'S') => { add('hub' + tail, m, INK, .4); add('blades' + tail, m, wait ? ORANGE : IVORY, .04, { kind: wait ? 6 : 3 }); };
   const spots = [[-2.1, -2.75], [2.1, -2.75], [0, -2.75], [-2.1, 2.7], [2.1, 2.7], [0, 2.7]].map(([x, y]) => [x + X[2] + .1, y]);
@@ -130,6 +130,7 @@ window.UNFOLD_FANS = (() => {
     [[0, 'cab'], [1, 'cab'], [3, 'rig']].forEach(([i, id]) => { add(id, put(X[i]), IVORY); add(id + 'win', put(X[i]), PANEL); add(id + 'bar', put(X[i]), blend(i === 3 ? ORANGE : MID, LIME, fixed[i])); });
     add('arch', put(PACK), IVORY);
     // the work in each window
+    live = true;
     const wind = front(X[0], 1.05, 1.95, .95, spin * .35); add('core', wind, STEEL, 1); add('coils', wind, COPPER, .8);
     const dip = Math.abs(Math.sin(beltA * 1.28)), motor = front(X[1], .95, 1.95, .44, .3); add('hub', motor, INK, .4); add('blades', front(X[1], .95 - dip * .5, 1.95, .44, .3), IVORY, .04, { kind: 3 });
     const test = front(X[3], .95, 2.45, .62, spin); fan(test, false, '');
@@ -140,12 +141,14 @@ window.UNFOLD_FANS = (() => {
     row(X[1] + 1.2, X[3], beltQ, (x, s) => fan(flat(x, 0, .16, FAN * s + .001, x * .4), true));
     row(X[3] + .2, PACK, beltQ, (x, s) => fan(flat(x, 0, .16, FAN * s + .001, x * .4)));
     // the pile: one fan for every 100, and the next one flying in from assembly
-    const moving = S.started && S.k < 1, q = waiting(); spots.forEach(([x, y]) => add('pallet', put(x, y), KRAFT));
-    for (let i = 0; i < Math.ceil(q - .001); i++) { const to = pile(i), f = moving ? clamp(q - i) : 1, e = soft(f), a = [X[1] + 1.2, 0, .5]; fan(f < 1 ? flat(mix(a[0], to[0], e), mix(a[1], to[1], e), mix(a[2], to[2], e) + Math.sin(e * Math.PI) * 1.5, FAN * clamp(f * 5), to[3]) : flat(to[0], to[1], to[2], FAN, to[3]), true); }
+    live = false; const moving = S.started && S.k < 1, q = waiting(); spots.forEach(([x, y]) => add('pallet', put(x, y), KRAFT));
+    for (let i = 0; i < Math.ceil(q - .001); i++) { const to = pile(i), f = moving ? clamp(q - i) : 1, e = soft(f), a = [X[1] + 1.2, 0, .5]; live = f < 1; fan(f < 1 ? flat(mix(a[0], to[0], e), mix(a[1], to[1], e), mix(a[2], to[2], e) + Math.sin(e * Math.PI) * 1.5, FAN * clamp(f * 5), to[3]) : flat(to[0], to[1], to[2], FAN, to[3]), true); }
+    live = false;
     // the truck: a box for every 100 shipped, a faint one for each still owed
     add('bed', put(), INK, .2); add('lorry', put(), LIME); add('wheels', put(), INK, .1); add('glass', put(), PANEL, .5);
     const sent = S.started ? S.out * S.k * 5 / 100 : 0, full = S.started && S.k >= 1, n = Math.ceil(sent - .001);
-    for (let i = 0; i < n; i++) { const to = slot(i), e = moving ? soft(clamp(sent - i)) : 1; add('box', e < 1 ? put(mix(PACK, to[0], e), mix(0, to[1], e), mix(.35, to[2], e) + Math.sin(e * Math.PI) * 1.4) : put(...to), KRAFT, 0, { kind: 5 }); }
+    for (let i = 0; i < n; i++) { const to = slot(i), e = moving ? soft(clamp(sent - i)) : 1; live = e < 1; add('box', e < 1 ? put(mix(PACK, to[0], e), mix(0, to[1], e), mix(.35, to[2], e) + Math.sin(e * Math.PI) * 1.4) : put(...to), KRAFT, 0, { kind: 5 }); }
+    live = false;
     for (let i = 49; i >= n; i--) add('box', put(...slot(i)), full ? ORANGE : IVORY, 0, { alpha: full ? .34 : .1 });
   }
   function size() {
@@ -154,7 +157,7 @@ window.UNFOLD_FANS = (() => {
     const c = cols.map(e => { const r = e.getBoundingClientRect(); return r.left + r.width / 2; }); units = phone ? 18.2 : listed.matches ? 30.5 : (X[4] - X[0]) * w / Math.max(1, c[4] - c[0]);
   }
   function batch() {   // like objects together: one draw for all the fans, one for all the boxes
-    const g = new Map(); for (const o of list) { const k = [o.id, o.kind || 0, o.metal, o.day || 0, o.alpha ? 1 : 0].join(); if (!g.has(k)) g.set(k, { ...o, clear: !!o.alpha, all: [] }); g.get(k).all.push(o); }
+    const g = new Map(); for (const o of list) { const k = [o.id, o.kind || 0, o.metal, o.day || 0, o.alpha ? 1 : 0, o.live ? 1 : 0].join(); if (!g.has(k)) g.set(k, { ...o, clear: !!o.alpha, all: [] }); g.get(k).all.push(o); }
     let n = 0; for (const b of g.values()) { b.at = n; for (const o of b.all) { pool.set(o.m, n * 20); pool.set(o.col, n * 20 + 16); pool[n * 20 + 19] = o.alpha || 1; n++; } }
     gl.bindBuffer(gl.ARRAY_BUFFER, inst); gl.bufferData(gl.ARRAY_BUFFER, pool.subarray(0, n * 20), gl.DYNAMIC_DRAW); return drawn = [...g.values()];
   }
@@ -165,24 +168,27 @@ window.UNFOLD_FANS = (() => {
     sway = mix(sway, swayTo, Math.min(1, dt * 4)); if (!drag) turnTo *= Math.exp(-dt * .9); turn = mix(turn, turnTo, Math.min(1, dt * 9)); mid = mix(mid, midTo, Math.min(1, dt * 9));
     const pace = S.started && S.k < 1 ? 2.2 : 1; spin += dt * S.out / 1000 * 5 * pace; beltA += dt * S.asm / 1000 * pace; beltQ += dt * S.out / 1000 * pace;
     camera(); compose(); const groups = batch();
-    gl.disable(gl.BLEND); gl.depthMask(true); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, SM, SM); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(shade); gl.uniformMatrix4fv(V.sun, false, lightM);
-    for (const b of groups) if (b.kind !== 1 && !b.clear) draw(b);
+    gl.disable(gl.BLEND); gl.depthMask(true); gl.viewport(0, 0, SM, SM); gl.useProgram(shade); gl.uniformMatrix4fv(V.sun, false, lightM);
+    const casts = b => b.kind !== 1 && !b.clear, key = groups.filter(b => casts(b) && !b.live).map(b => b.id + b.all.length).join();
+    if (key !== keptFor) { keptFor = key; gl.bindFramebuffer(gl.FRAMEBUFFER, kept); gl.clear(gl.DEPTH_BUFFER_BIT); for (const b of groups) if (casts(b) && !b.live) draw(b); }
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, kept); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, fbo); gl.blitFramebuffer(0, 0, SM, SM, 0, 0, SM, SM, gl.DEPTH_BUFFER_BIT, gl.NEAREST); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    for (const b of groups) if (casts(b) && b.live) draw(b);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(...GROUND, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.useProgram(prog);
     gl.uniformMatrix4fv(U.cam, false, cam); gl.uniformMatrix4fv(U.sun, false, lightM); gl.uniform1i(U.dep, 0); gl.uniform3fv(U.light, LIGHT); gl.uniform3fv(U.eye, eye); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-    for (const clear of [false, true]) { if (clear) { gl.enable(gl.BLEND); gl.depthMask(false); } for (const b of groups) if (b.clear === clear) { gl.uniform1f(U.metal, b.metal); gl.uniform1i(U.kind, b.kind || 0); gl.uniform1f(U.day, b.day || 0); draw(b); } }
+    for (const clear of [false, true]) { if (clear) { gl.enable(gl.BLEND); gl.depthMask(false); } for (const b of clear ? groups : [...groups.slice(1), groups[0]]) if (b.clear === clear) { gl.uniform1f(U.metal, b.metal); gl.uniform1i(U.kind, b.kind || 0); gl.uniform1f(U.day, b.day || 0); draw(b); } }
     gl.depthMask(true);
     // the signs stand over what they name
     const top = [[X[0], 1.6, 3.7], [X[1], 1.6, 3.7], [X[2] + .1, 2.7, Math.max(1.1, FLOOR + 1 + waiting() / 6 * .37)], [X[3], 1.6, 4.7], [X[4] + .1, 0, 3.7]];
     tags.forEach((e, i) => { const p = project(top[i]); e.style.transform = `translate(${p[0].toFixed(1)}px, ${p[1].toFixed(1)}px) translate(-50%, -100%)`; });
   }
-  function tick(now) { raf = 0; const gap = now - last, busy = drag || (S.started && S.k < 1); if (now > hold && gap > (busy ? 13 : 30)) { last = now; slow = busy ? slow * .9 + (gap > 25 ? .1 : 0) : 0; if (slow > .5 && dense > 1) { dense -= .25; slow = 0; size(); } frame(Math.min(.05, gap / 1000)); } wake(); }
+  function tick(now) { raf = 0; const gap = now - last, busy = drag || (S.started && S.k < 1); if (gap > (busy && now > hold ? 13 : 30)) { last = now; slow = busy ? slow * .9 + (gap > 25 ? .1 : 0) : 0; if (slow > .5 && dense > 1) { dense -= .25; slow = 0; size(); } frame(Math.min(.05, gap / 1000)); } wake(); }
   function wake() { if (!raf && seen && !document.hidden && !calm.matches) raf = requestAnimationFrame(tick); }
   const redraw = () => { if (raf && !calm.matches) return; frame(0); };
 
   try { setup(); } catch (e) { console.warn('UNFOLD fan line:', e.message); host.classList.add('is-flat'); return null; }
   size(); redraw();
   new ResizeObserver(() => { size(); redraw(); }).observe(cv);
-  new IntersectionObserver(([e]) => { seen = e.isIntersecting; last = performance.now(); if (!seen) { cancelAnimationFrame(raf); raf = 0; } wake(); }, { threshold: .2 }).observe(cv);
+  new IntersectionObserver(es => { seen = es.at(-1).isIntersecting; last = performance.now(); if (!seen) { cancelAnimationFrame(raf); raf = 0; } wake(); }).observe(cv);
   addEventListener('scroll', () => { hold = performance.now() + 140; }, { passive: true });
   document.addEventListener('visibilitychange', () => { last = performance.now(); wake(); });
   cv.addEventListener('pointerdown', e => { drag = [e.clientX, phone ? midTo : turnTo]; try { cv.setPointerCapture(e.pointerId); } catch {} });
