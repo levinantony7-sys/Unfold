@@ -194,7 +194,7 @@
   /* ---------- running ---------- */
   let clock = 0, last = 0, raf = 0, seen = true, mouse = null, sway = [0, 0], col = null, lift = true, w = 0, h = 0;
   const PIN = { costs: [6.85, 6.9, 1.3], line: [8.85, 4.5, 2.1], today: [12.5, 4.5, 1.1], drill: [4.1, 4.5, .85] };
-  function size() { lift = true; const d = Math.min(devicePixelRatio || 1, 2); w = cv.clientWidth; h = cv.clientHeight; cv.width = Math.round(w * d); cv.height = Math.round(h * d);
+  function size() { lift = true; const d = Math.min(devicePixelRatio || 1, 1.5); w = cv.clientWidth; h = cv.clientHeight; cv.width = Math.round(w * d); cv.height = Math.round(h * d);
     if (!matchMedia(WIDE).matches) { room = [.015, .985, .04, .96]; return; }
     const a = cv.getBoundingClientRect(), b = document.getElementById('hero-h').getBoundingClientRect(); room = [.02, .98, (b.bottom - a.top + 10) / h, .985]; }
   function frame() {
@@ -217,7 +217,7 @@
     });
     if (fit) lift = false;
   }
-  function tick(now) { raf = 0; const dt = Math.min(.05, (now - last) / 1000); last = now; clock += dt; frame(); wake(); }
+  function tick(now) { raf = 0; const gap = now - last; if (gap > 13) { last = now; clock += Math.min(.05, gap / 1000); frame(); } wake(); }
   function wake() { if (!raf && seen && !document.hidden && !calm.matches) raf = requestAnimationFrame(tick); }
   function start() {
     setup(); makeCrates(); size(); host.classList.add('is-live');
