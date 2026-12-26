@@ -69,6 +69,7 @@
       REAL_CASES = Array.isArray(json.cases) ? json.cases : [];
     } catch { REAL_CASES = []; }
   }
+  const realReady = loadRealCases();
   async function loadCloudCases() {
     if (typeof UNFOLD_AUTH === 'undefined' || !UNFOLD_AUTH.isConfigured()) return;
     CLOUD_CASES = await UNFOLD_AUTH.fetchPublished(UNFOLD_AUTH.isAdmin());
@@ -160,7 +161,11 @@
   }
 
   /* ---------- today: open the case of the day; home: the landing page */
-  function today() { location.replace('#case/' + encodeURIComponent(caseOfDay().id)); }
+  // Waits for the real-world cases, so the pick is the same as on the landing page and in the library.
+  async function today() {
+    await realReady;
+    if (location.hash === '#today') location.replace('#case/' + encodeURIComponent(caseOfDay().id));
+  }
   function home() { location.replace('index.html'); }
 
   /* ---------- case library ---------- */
@@ -999,7 +1004,7 @@ Use realistic numbers and check every calculation in the answers. Do not present
   }
 
   Promise.all([
-    loadRealCases(),
+    realReady,
     typeof PERSPECTIVES !== 'undefined' ? PERSPECTIVES.ensureLoaded() : Promise.resolve(),
     loadCloudCases()
   ]).then(() => {

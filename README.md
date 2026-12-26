@@ -15,7 +15,7 @@ Case practice for people preparing for senior operations roles: plant heads, sup
 
 ## Getting started
 
-`index.html` is the landing page and `app.html` is the practice app. Serve the folder with any static server (the landing page loads ES modules, so opening the file directly will not run its animations), for example:
+`index.html` is the landing page and `app.html` is the practice app. Serve the folder with any static server (the landing page loads its case data over http, so opening the file directly leaves out the real-world cases), for example:
 
 ```
 npx http-server -p 5500 -c-1
@@ -26,7 +26,10 @@ npx http-server -p 5500 -c-1
 ```
 index.html          landing page (built from .taste-skill/index.template.html by .taste-skill/build.py)
 app.html            practice app shell and navigation
-assets/landing.css  landing page styles for the drawn app screens
+assets/landing.css  landing page styles
+assets/hero-map.js  the unfolding 3D map on the first screen (WebGL2, no library)
+assets/fan-line.js  the ceiling-fan factory: belt, machines, queue and truck (WebGL2, no library)
+assets/landing.js   landing page tools: costing sheet, today's case, fan line, method, maths, case finder
 assets/styles.css   practice app styles
 assets/system.css, ui/, layout/, motion/, moments/, scenes/, diagrams/   design kit used by the landing page
 assets/data.js      cases, frameworks, method and glossary (edit content here)

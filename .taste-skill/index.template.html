@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>UNFOLD: case interview practice for operations leaders</title>
-<meta name="description" content="Ten plant, warehouse and supply-chain cases with data tables, hints and model answers, plus timed maths sets. Free in your browser, no account.">
+<meta name="description" content="Case practice for operations leaders. Solve a real sourcing decision, fix a jammed fan factory and answer today's case on the page. {{CASES}} cases, no account.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="UNFOLD: case interview practice for operations leaders">
-<meta property="og:description" content="Ten operations cases with data tables, hints and model answers, plus timed maths sets.">
+<meta property="og:description" content="{{CASES}} operations cases with data tables and model answers. Try one on the page, no account.">
 <meta property="og:image" content="share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -41,23 +41,17 @@
 }
 </style>
 <link rel="stylesheet" href="assets/ui/base.css">
-{{FRAGMENT_CSS}}
-<link rel="stylesheet" href="assets/diagrams/diagram.css">
 <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 <script src="assets/backgrounds/backgrounds.js"></script>
 <script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
-<link rel="modulepreload" href="assets/moments/moments.js"><link rel="modulepreload" href="assets/moments/lib.js"><link rel="modulepreload" href="assets/moments/marquee-row/moment.js"><link rel="modulepreload" href="assets/moments/counter-rolls/moment.js">
-<script>document.documentElement.classList.add('sc-js');setTimeout(()=>document.documentElement.classList.add('sc-safe'),2500)</script>
-<link rel="stylesheet" href="assets/scenes/scenes.css">
-<link rel="stylesheet" href="assets/scenes/powers-of-ten-pullback/scene.css">
 <link rel="stylesheet" href="assets/landing.css">
 </head>
 <body>
 <!-- type: software
-     deal: hero centred, nav nav-cards, close close-type, footer footer-columns, rhythm space, buttons tonal,
-     mark: the client's own wordmark (unfold.), ground sage (lit ground), scene powers-of-ten-pullback (#progress, the page's one effect)
-     moments: marquee-row (#cases, last row), counter-rolls (#faq, last row)
-     palette: the client's own colours (start.mjs brand: ink #141414, paper #f5f4ed, lime #d7ff3f); type: instrument -->
+     Every section does something: hero = the unfolding map (assets/hero-map.js, its pins lead to the tools), #costs = a working costing sheet, #today = the day's case (saved to the app's own
+     store), #line = a fan-plant simulator, #method = the six stages on that plant, #drill = live maths, #cases = a finder.
+     Motion follows what the reader does. Behaviour: assets/landing.js. Styles: assets/landing.css.
+     palette: the client's own ink #141414, paper #f5f4ed, lime #d7ff3f; type: Instrument Sans + DM Mono -->
 
 <header class="nav">
   <div class="wrap nav__bar">
@@ -71,7 +65,7 @@
             <a class="menu-card span-4" href="app.html#cases">
               <div class="panel"><div class="mini mini--list" aria-hidden="true"><span><i class="lamp is-done"></i>Packaging line OEE</span><span><i class="lamp is-started"></i>Make or buy</span><span><i class="lamp"></i>Warehouse cut-off</span><span><i class="lamp"></i>Contact centre staffing</span></div></div>
               <span class="t-card">Case library</span>
-              <span class="t-small muted">Ten cases, each with data tables and model answers</span>
+              <span class="t-small muted">{{CASES}} cases, each with data tables and model answers</span>
             </a>
             <a class="menu-card span-4" href="app.html#gym">
               <div class="panel"><div class="mini mini--drill" aria-hidden="true"><span class="mini__q">Takt time for 480 units in a 400-minute shift?</span><span class="mini__a">50 seconds</span></div></div>
@@ -81,19 +75,19 @@
             <a class="menu-card span-4" href="app.html#toolkit">
               <div class="panel"><div class="mini mini--list" aria-hidden="true"><span>Little's law</span><span>Theory of constraints</span><span>Make or buy</span><span>Reorder point</span></div></div>
               <span class="t-card">Toolkit</span>
-              <span class="t-small muted">17 frameworks, each with when to use it</span>
+              <span class="t-small muted">{{FRAMEWORKS}} frameworks, each with when to use it</span>
             </a>
           </div>
         </div>
       </div>
-      <div class="nav__item"><a class="nav__link" href="app.html#perspectives">Perspectives</a></div>
-      <div class="nav__item"><a class="nav__link" href="#how">Method</a></div>
-      <div class="nav__item"><a class="nav__link" href="#progress">Progress</a></div>
-      <div class="nav__item"><a class="nav__link" href="#tools">Tools</a></div>
-      <div class="nav__item"><a class="nav__link" href="#faq">Questions</a></div>
+      <div class="nav__item"><a class="nav__link" href="#today">Today's case</a></div>
+      <div class="nav__item"><a class="nav__link" href="#method">Method</a></div>
+      <div class="nav__item"><a class="nav__link" href="#drill">Maths</a></div>
+      <div class="nav__item"><a class="nav__link" href="#perspectives">Perspectives</a></div>
+      <div class="nav__item"><a class="nav__link" href="app.html#progress">Your progress</a></div>
     </nav>
     <div class="nav__actions">
-      <a class="btn btn--primary" href="app.html#today">Start today's case</a>
+      <a class="btn btn--primary" href="#today">Start today's case</a>
     </div>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
       <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
@@ -102,194 +96,198 @@
 </header>
 
 <main id="top">
-  <section class="hero hero--centred" data-enter aria-labelledby="hero-h">
-    <div class="wrap"><div class="hero-text">
-      <div class="hero__c">
-        <a class="pill" href="#cases"><span>25 cases, real-world &amp; illustrative</span><span class="muted">Free, no account</span></a>
-        <h1 id="hero-h">Case practice for operations leaders</h1>
-        <p class="hero__lead">Work through plant, warehouse and supply-chain problems with the numbers in front of you, then check each answer against a worked model answer.</p>
-        <div class="btn-row"><a class="btn btn--primary" href="app.html#today">Start today's case<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="app.html#gym">Try a maths set</a></div>
+  <section class="hero atlas" data-enter aria-labelledby="hero-h">
+    <div class="map" id="map">
+      <canvas role="img" aria-label="A folded paper map opens. The number 240 rupees, built from crates, comes apart and its crates run through a plant: suppliers, stores, casting, machining, a crowded test rig, packing and dispatch."></canvas>
+      <a class="pin" data-pin="drill" href="#drill">Check the maths</a>
+      <a class="pin" data-pin="costs" href="#costs">Cost this part</a>
+      <a class="pin pin--warn" data-pin="line" href="#line">Clear this queue</a>
+      <a class="pin" data-pin="today" href="#today">Open today's case</a>
+      <div class="map__keys"><button type="button" id="map-again" aria-label="Fold the map and play it again"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"/></svg></button></div>
+    </div>
+    <div class="wrap"><div class="hero-text atlas__copy">
+      <h1 id="hero-h">Case practice for operations leaders</h1>
+      <p class="hero__lead">Behind ₹240 there is a whole plant. Open the number, find what drives it and decide what to change.</p>
+      <div class="btn-row"><a class="btn btn--primary" href="#today">Start today's case<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="#cases">Browse {{CASES}} cases</a></div>
+      <p class="desk__resume" id="resume" hidden></p>
+    </div></div>
+  </section>
+
+  <section class="section auto" id="costs" aria-labelledby="costs-h">
+    <div class="wrap"><div class="grid costs__grid">
+      <div class="costs__copy">
+        <h2 id="costs-h">Make this pump housing, or buy it?</h2>
+        <p class="hero__lead">A supplier quotes ₹200 for a part that costs you ₹240. Tap each cost that would stay if you stopped making it, then decide.</p>
+        <blockquote>“That's ₹20 lakh a year saved.”<cite>The CFO at Nila Pumps</cite></blockquote>
       </div>
-      <div class="hero__window frame--lit" role="img" aria-label="A case in progress: the make-or-buy question, the hint, the model answer and the three self-rating buttons">
-        <div class="ly-piece cw" aria-hidden="true">
-          <div class="cw__bar"><span class="cw__dots"><i></i><i></i><i></i></span><span><b>Make or buy</b> · Question 1 of 4</span><span class="sp"></span><span class="cw__clock">08:42 of 20:00</span></div>
-          <div class="cw__body">
-            <div class="cw__list">
-              <div class="cw__q">Search cases</div>
-              <div class="cw__row is-on"><i class="lamp is-started"></i><b>Make or buy</b><time>20 min</time><span>Procurement, decision</span></div>
-              <div class="cw__row"><i class="lamp is-done"></i><b>Packaging line OEE</b><time>20 min</time><span>Manufacturing, diagnostic</span></div>
-              <div class="cw__row"><i class="lamp"></i><b>Warehouse cut-off</b><time>25 min</time><span>Supply chain, decision</span></div>
-              <div class="cw__row"><i class="lamp"></i><b>Contact centre</b><time>30 min</time><span>Service operations, diagnostic</span></div>
-            </div>
-            <div class="cw__work">
-              <div class="cw__chat" data-ly-steps="900">
-                <div class="cw__ask">Is the supplier really cheaper?<small>₹240 to make, ₹200 quoted</small></div>
-                <div class="cw__tool" data-step>Hint: count only the costs that go if you stop making the part</div>
-                <div class="cw__ans" data-step><b>Model answer</b> The avoidable cost is ₹195 a unit against the ₹200 quote, so making is ₹5 cheaper: about ₹2.5 lakh a year.</div>
-                <div class="cw__acts" data-step><span>Nailed it</span><span>Partly there</span><span>Missed it</span></div>
-              </div>
-            </div>
-          </div>
+      <div class="sheet" id="sheet">
+        <div class="sheet__head"><strong>Cost of one pump housing</strong><span>Nila Pumps, 50,000 a year</span></div>
+        <div class="sheet__rows">
+            <button class="sheet__row" type="button" aria-pressed="false" data-row="material" data-cost="120" style="--i:0">
+              <span class="sheet__in"><span class="sheet__name">Material<small>Bought for each housing</small></span><span class="sheet__amt">₹120</span><span class="sheet__tag" data-tag>Goes</span></span>
+            </button>
+            <button class="sheet__row" type="button" aria-pressed="false" data-row="labour" data-cost="40" style="--i:1">
+              <span class="sheet__in"><span class="sheet__name">Direct labour<small>Contract workers, can be released</small></span><span class="sheet__amt">₹40</span><span class="sheet__tag" data-tag>Goes</span></span>
+            </button>
+            <button class="sheet__row" type="button" aria-pressed="false" data-row="variable" data-cost="20" style="--i:2">
+              <span class="sheet__in"><span class="sheet__name">Power and consumables<small>Rise and fall with volume</small></span><span class="sheet__amt">₹20</span><span class="sheet__tag" data-tag>Goes</span></span>
+            </button>
+            <button class="sheet__row" type="button" aria-pressed="false" data-row="super" data-cost="15" style="--i:3">
+              <span class="sheet__in"><span class="sheet__name">Shift supervisor<small>Works only on this line</small></span><span class="sheet__amt">₹15</span><span class="sheet__tag" data-tag>Goes</span></span>
+            </button>
+            <button class="sheet__row" type="button" aria-pressed="false" data-row="shared" data-cost="45" style="--i:4">
+              <span class="sheet__in"><span class="sheet__name">Rent, depreciation, management<small>A share of the plant's bill</small></span><span class="sheet__amt">₹45</span><span class="sheet__tag" data-tag>Goes</span></span>
+            </button>
+        </div>
+        <div class="sheet__foot">
+          <div class="sheet__sum"><span>Saved if you buy</span><b id="avoid">₹240</b><span class="sheet__vs">Supplier's price</span><b>₹200</b></div>
+          <div class="sheet__bar" aria-hidden="true"><i data-seg="material" style="--w:120"></i><i data-seg="labour" style="--w:40"></i><i data-seg="variable" style="--w:20"></i><i data-seg="super" style="--w:15"></i><i data-seg="shared" style="--w:45"></i><em></em></div>
+          <div class="sheet__decide" role="group" aria-label="Your decision"><button class="btn btn--ink" type="button" data-decide="make">Keep making it</button><button class="btn btn--ink" type="button" data-decide="buy">Buy it for ₹200</button></div>
+          <p class="sheet__say" id="say" role="status">Everything is marked “Goes” to begin with, as the CFO sees it.</p>
         </div>
       </div>
     </div></div>
   </section>
 
-  <section class="section" id="cases" aria-labelledby="cases-h">
+  <section class="section auto" id="today" aria-labelledby="today-h">
+    <div class="wrap">
+      <div class="today__head"><h2 id="today-h">Today's case</h2><p class="muted" id="today-meta"></p></div>
+      <div class="grid" id="today-body">
+        <p class="span-6">The day's case loads here. <a class="link" href="app.html#today">Open it in the app</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section auto" id="line" aria-labelledby="line-h">
+    <div class="wrap line__top">
+      <h2 id="line-h">Fix this fan factory with ₹50,000</h2>
+      <p class="line__intro">Customers want 1,000 fans a day, but only 720 leave on the truck. Every fan has to pass one slow test rig, so the rest pile up in front of it. Tick your fixes, then run a week.</p>
+      <p class="line__score"><b id="r-s">0</b> <span>of 5,000 fans shipped</span></p>
+    </div>
+    <div class="plant" id="plant">
+      <canvas id="flow" role="img" aria-label="A ceiling-fan factory in a row. Winding and assembly feed a conveyor. Orange fans pile up in front of the test rig, the slowest machine. Fans that pass are boxed and loaded on a truck with room for 5,000."></canvas>
+      <p class="tag"><b>Winding</b><span id="t-wind"></span></p>
+      <p class="tag"><b>Assembly</b><span id="t-asm"></span></p>
+      <p class="tag tag--wait"><b id="t-q"></b><span>stuck in the queue</span></p>
+      <p class="tag tag--slow"><b>Test rig, the slowest</b><span id="t-rig"></span></p>
+      <p class="tag"><b>Truck</b><span id="t-ship"></span></p>
+    </div>
+    <div class="wrap">
+      <div class="panel-line">
+        <fieldset class="fixes"><legend class="sr-only">Fixes you can make</legend>
+          <label class="fix stn"><input type="checkbox" data-fix="pace"><span class="fix__box" aria-hidden="true"></span><small>Winding</small><span class="fix__do">Slow down to match the test rig</span><b>Free</b></label>
+          <label class="fix stn"><input type="checkbox" data-fix="push"><span class="fix__box" aria-hidden="true"></span><small>Assembly</small><span class="fix__do">Work 10% faster</span><b>Free</b></label>
+          <label class="fix stn"><input type="checkbox" data-fix="jig"><span class="fix__box" aria-hidden="true"></span><small>Assembly</small><span class="fix__do">Buy a wiring jig, so fewer fans fail</span><b>₹30,000</b></label>
+          <label class="fix stn"><input type="checkbox" data-fix="cover"><span class="fix__box" aria-hidden="true"></span><small>Test rig</small><span class="fix__do">Keep testing through the breaks</span><b>Free</b></label>
+          <label class="fix stn"><input type="checkbox" data-fix="kit"><span class="fix__box" aria-hidden="true"></span><small>Test rig</small><span class="fix__do">Set out the test kit before the shift</span><b>₹5,000</b></label>
+        </fieldset>
+        <div class="line__bar">
+          <p id="line-say" role="status">Spent ₹0 of ₹50,000.</p>
+          <a class="link" href="app.html#case/fan-bottleneck">Write up the full case</a>
+          <button class="btn btn--primary" type="button" id="runline">Run the week</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section auto" id="method" aria-labelledby="method-h">
+    <div class="wrap">
+      <div class="section-head"><h2 id="method-h">The six stages of the UNFOLD method</h2></div>
+      <div class="folds">
+        <div class="fold is-open" data-fold>
+          <h3><button class="fold__tab" type="button" aria-expanded="true" aria-controls="fold-U"><span class="fold__letter" aria-hidden="true">U</span><span class="fold__name">Understand</span></button></h3>
+          <div class="fold__body" id="fold-U"><div class="fold__in"><p class="fold__do">On the fan factory above: read the limits and the goal</p><p>Customers want 1,000 fans a day. The plant ships 720 and has 1,400 half-built fans on the floor. There is ₹50,000 to spend, and no money for machines, people or overtime.</p><dl class="f-nums"><div><dt>Wanted a day</dt><dd>1,000</dd></div><div><dt>Shipped a day</dt><dd>720</dd></div><div><dt>Half-built</dt><dd>1,400</dd></div></dl></div></div>
+        </div>
+        <div class="fold" data-fold>
+          <h3><button class="fold__tab" type="button" aria-expanded="false" aria-controls="fold-N"><span class="fold__letter" aria-hidden="true">N</span><span class="fold__name">Narrow</span></button></h3>
+          <div class="fold__body" id="fold-N"><div class="fold__in"><p class="fold__do">Cut it to one question</p><p>Every department is busy, so “work harder” is no help. The gap is 280 fans a day, and one stage must be setting the ceiling.</p><p class="f-quote">Which stage limits the whole plant, and what would raise its output?</p></div></div>
+        </div>
+        <div class="fold" data-fold>
+          <h3><button class="fold__tab" type="button" aria-expanded="false" aria-controls="fold-F"><span class="fold__letter" aria-hidden="true">F</span><span class="fold__name">Find</span></button></h3>
+          <div class="fold__body" id="fold-F"><div class="fold__in"><p class="fold__do">Test the question against the data</p><p>The rig makes 800 attempts and 90% pass. That is 720 good fans, exactly what ships. Packing sits idle 40% of the time.</p><div class="f-bars"><div style="--v:1100"><span>Winding</span><i></i><b>1,100</b></div><div style="--v:1050"><span>Assembly</span><i></i><b>1,050</b></div><div class="is-on" style="--v:720"><span>Testing</span><i></i><b>720</b></div><div style="--v:1200"><span>Packing</span><i></i><b>1,200</b></div></div></div></div>
+        </div>
+        <div class="fold" data-fold>
+          <h3><button class="fold__tab" type="button" aria-expanded="false" aria-controls="fold-O"><span class="fold__letter" aria-hidden="true">O</span><span class="fold__name">Options</span></button></h3>
+          <div class="fold__body" id="fold-O"><div class="fold__in"><p class="fold__do">Compare what each choice buys</p><p>Rank each choice by the good fans it adds at the rig. Speeding up assembly adds none.</p><table class="f-table"><thead><tr><th>Choice</th><th>Cost</th><th>Fans a day, roughly</th></tr></thead><tbody><tr><td>Faster assembly</td><td>₹0</td><td>720</td></tr><tr><td>Break cover and kit</td><td>₹5,000</td><td>805</td></tr><tr><td>Wiring jig</td><td>₹30,000</td><td>770</td></tr><tr class="is-on"><td>All three rig fixes</td><td>₹35,000</td><td>860</td></tr></tbody></table></div></div>
+        </div>
+        <div class="fold" data-fold>
+          <h3><button class="fold__tab" type="button" aria-expanded="false" aria-controls="fold-L"><span class="fold__letter" aria-hidden="true">L</span><span class="fold__name">Lay out</span></button></h3>
+          <div class="fold__body" id="fold-L"><div class="fold__in"><p class="fold__do">Recommend, plan and price it</p><p>Spend ₹35,000 on the kit and the jig, and cover breaks from packing. The plant gains about 140 fans a day at ₹450 each.</p><p class="f-big">₹63,000<small>more contribution a day, so the spend returns within a day</small></p></div></div>
+        </div>
+        <div class="fold" data-fold>
+          <h3><button class="fold__tab" type="button" aria-expanded="false" aria-controls="fold-D"><span class="fold__letter" aria-hidden="true">D</span><span class="fold__name">Debrief</span></button></h3>
+          <div class="fold__body" id="fold-D"><div class="fold__in"><p class="fold__do">Keep what transfers</p><p>Output is the bottleneck's capacity times its yield. Better quality before the bottleneck counts as extra capacity.</p><ul class="f-links"><li><a class="link" href="app.html#toolkit/toc">Theory of constraints</a></li><li><a class="link" href="app.html#toolkit/littles">Little's Law</a></li><li><a class="link" href="app.html#case/fan-bottleneck">Work this case yourself</a></li></ul></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section auto" id="drill" aria-labelledby="drill-h">
     <div class="wrap">
       <div class="grid">
-        <h2 class="span-5" id="cases-h">Ten operations cases, each with its own numbers</h2>
-        <p class="span-6 start-7 app-intro">Every case opens on a brief and one or two data tables. You answer four or five questions in order, open a hint when you are stuck, then read the model answer. <a class="link" href="app.html#cases">Open the case library</a></p>
-      </div>
-      <div class="ui app fill" role="img" aria-label="The case library beside the open make-or-buy case, with the cost and the CFO's claim marked in its brief" data-ui-pause-host>
-        <div class="app__pane app__pane--list">{{WINDOW}}</div>
-        <div class="app__pane app__pane--open" data-ui-loop>{{DOC}}</div>
-      </div>
-      <div class="topics" data-moment="marquee-row" data-moment-opts='{"speed": 36}'>
-        <ul class="mo-mq__track"><li>Line bottlenecks</li><li>Spare parts stock</li><li>Market sizing</li><li>Warehouse cut-offs</li><li>Profit bridges</li><li>Make or buy</li><li>Call centre staffing</li><li>Network design</li><li>OEE</li><li>A plant head's first 90 days</li></ul>
+        <div class="span-4 drill__side">
+          <h2 id="drill-h">Operations maths, one question at a time</h2>
+          <div class="chips" id="drill-sets" role="group" aria-label="Topic"></div>
+          <p><a class="link" href="app.html#gym">Take a timed set of ten</a></p>
+        </div>
+        <form class="span-6 start-7 drill" id="drill-form" novalidate>
+          <p class="drill__topic muted" id="d-topic"></p>
+          <p class="drill__q" id="d-q">Questions load here.</p>
+          <label for="d-a">Your answer<span id="d-unit"></span></label>
+          <div class="drill__row"><input id="d-a" type="text" inputmode="decimal" autocomplete="off"><button class="btn btn--primary" type="submit" id="d-go">Check answer</button></div>
+          <p class="drill__say" id="d-say" role="status"></p>
+          <div class="drill__tally"><span id="d-tally" aria-hidden="true"></span><span id="d-score" class="muted"></span></div>
+        </form>
       </div>
     </div>
   </section>
 
-  <section class="section" id="how" aria-labelledby="how-h">
+  <section class="section auto" id="cases" aria-labelledby="cases-h">
     <div class="wrap">
-      <div class="section-head"><h2 id="how-h">Work a case in 3 steps</h2></div>
-      <div class="grid">
-        <article class="card card--row span-4 m-nolift">
-          <span class="step-num">1</span>
-          <h3>Pick a case by topic</h3>
-          <p>Search the library by area or framework. Each case shows its level and its target time.</p>
-          <div class="panel panel--flush"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:300px;--ax:max(24px, 50% - 150px);--ay:40px;--ay-sm:24px">{{SEARCH}}</div></div></div>
-        </article>
-        <article class="card card--row span-4 m-nolift">
-          <span class="step-num">2</span>
-          <h3>Answer against the clock</h3>
-          <p>A timer runs to the case's target, between 15 and 40 minutes. Your notes save as you type.</p>
-          <div class="panel panel--flush"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:300px;--ax:max(24px, 50% - 150px);--ay:40px;--ay-sm:24px" data-ui-loop>{{CHECKLIST}}</div></div></div>
-        </article>
-        <article class="card card--row span-4 m-nolift">
-          <span class="step-num">3</span>
-          <h3>Mark each answer</h3>
-          <p>Read the model answer, then mark yours Nailed, Partly or Missed. The progress page adds them up.</p>
-          <div class="panel panel--flush"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:300px;--ax:max(24px, 50% - 150px);--ay:40px;--ay-sm:24px">{{STAT}}</div></div></div>
-        </article>
-      </div>
+      <div class="finder__head"><h2 id="cases-h">Find a case for the time you have</h2><p id="record" class="muted"></p></div>
+      <form class="finder" id="finder" role="search">
+        <label class="finder__q"><span>Search</span><input id="f-q" type="search" placeholder="Try inventory, Nike or takt"></label>
+        <label><span>Time</span><select id="f-t"><option value="99">Any length</option><option value="15">15 minutes</option><option value="20">Up to 20 minutes</option><option value="25">Up to 25 minutes</option><option value="30">Up to 30 minutes</option></select></label>
+        <label><span>Area</span><select id="f-d"><option value="">All areas</option></select></label>
+        <label><span>Source</span><select id="f-s"><option value="">Real and illustrative</option><option value="real">Real companies</option><option value="ill">Illustrative</option></select></label>
+      </form>
+      <p class="finder__count" id="f-count" role="status"></p>
+      <ul class="finder__list" id="f-list"><li><a href="app.html#cases">Open the case library</a></li></ul>
+      <div class="finder__more"><button class="btn btn--secondary" type="button" id="f-more" hidden></button></div>
     </div>
   </section>
 
-  <section class="sc" id="progress" data-big-scene="powers-of-ten-pullback" data-big-scene-opts='{"hold": 1}' style="--h: 1" aria-labelledby="pb-h">
-    <div class="sc__stage">
-      <div class="pb__ground" aria-hidden="true"></div>
-      <div class="pb__copy">
-        <p class="t-label">Progress</p>
-        <h2 id="pb-h">Every case and set on one page</h2>
-        <p>Your answers, marks, time spent and last 12 brain-gym scores stay in this browser. Export them to a file to carry them to another device.</p>
-        <p><a class="link" href="app.html#progress">See your progress</a></p>
-      </div>
-      <div class="pb__device"><div class="pb__screen">
-        <div class="pg" role="img" aria-label="The progress page: four totals, a chart of the last twelve brain-gym sets and a table of cases with their status">
-          <div class="pg__side" aria-hidden="true"><b>unfold.</b><span>Cases</span><span>Brain gym</span><span>Toolkit</span><span class="on">Progress</span><span>Studio</span></div>
-          <div class="pg__main" aria-hidden="true">
-            <div class="pg__head"><h4>Your progress</h4><span class="pg__btn">Export progress</span></div>
-            <div class="pg__stats"><div><b>3 of 10</b><span>Cases completed</span></div><div><b>1 h 52 min</b><span>Time on cases</span></div><div><b>14</b><span>Brain-gym sets</span></div><div><b>9 of 10</b><span>Best set</span></div></div>
-            <div class="pg__chart"><span class="pg__label">Last 12 sets</span><div class="pg__bars"><i style="--v:.5"></i><i style="--v:.6"></i><i style="--v:.4"></i><i style="--v:.7"></i><i style="--v:.6"></i><i style="--v:.8"></i><i style="--v:.7"></i><i style="--v:.9"></i><i style="--v:.6"></i><i style="--v:.8"></i><i style="--v:.7"></i><i style="--v:.9"></i></div></div>
-            <div class="pg__rows">
-              <div><span>Packaging line OEE</span><em class="is-done">Completed</em><span>17:05</span><span>4 of 4</span></div>
-              <div><span>When more production creates less output</span><em class="is-done">Completed</em><span>26:40</span><span>3 of 5</span></div>
-              <div><span>Revenue up 18%, profit down 84%</span><em class="is-done">Completed</em><span>31:12</span><span>2 of 4</span></div>
-              <div><span>The supplier is ₹40 cheaper. Or is it?</span><em>In progress</em><span>08:42</span><span>1 of 4</span></div>
-              <div><span>Sale day, and 800 orders miss the courier</span><em class="is-new">Not started</em><span>–</span><span>–</span></div>
-            </div>
-          </div>
-        </div>
-      </div></div>
-    </div>
-  </section>
-
-  <section class="section g2" id="tools" aria-labelledby="tools-h">
+  <section class="section auto" id="perspectives" aria-labelledby="persp-h">
     <div class="wrap">
-      <div class="group">
-        <div class="section-head">
-          <h2 id="tools-h">Practice around the cases. <span class="muted">Maths drills, frameworks and cases of your own.</span></h2>
-        </div>
-        <div class="grid">
-          <article class="card card--row span-6">
-            <h3>Times your mental maths</h3>
-            <p>Sets of ten questions on margins, break-even, takt time and OEE. An answer within 0.5% counts as right.</p>
-            <div class="panel panel--flush"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:48px;--ay-sm:16px" data-ui-loop>{{CHAT}}</div></div></div>
-          </article>
-          <article class="card card--row span-6">
-            <h3>Explains 17 frameworks</h3>
-            <p>Each says when to use it, from Little's law to relevant cost. This profit tree is from the margin case.</p>
-            <div class="panel panel--flush"><div class="dg" data-diagram><script type="application/json">{{TREE}}</script></div></div>
-          </article>
-        </div>
+      <div class="grid persp__head">
+        <h2 class="span-6" id="persp-h">Perspectives: two cases, worked in full</h2>
+        <p class="span-5 start-8">Levin K. Antony takes each case through all six stages with charts and labelled sources. Solve it first, or go straight to the reading. <a class="link" href="app.html#perspectives">See all Perspectives</a></p>
       </div>
-      <div class="grid">
-        <article class="card card--row span-6">
-          <h3>Reads your Word file</h3>
-          <p>Write a case in Word, upload it, and the studio fills in its form for you to check before you save.</p>
-          <div class="panel panel--flush"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:420px;--ax:max(24px, 50% - 210px);--ay:48px;--ay-sm:16px">{{FILES}}</div></div></div>
+      <div class="persp">
+        <article>
+          <h3>Breeze Electricals, factory bottleneck</h3>
+          <p>A ceiling-fan plant runs every stage flat out and still ships 720 against 1,000 wanted.</p>
+          <div class="btn-row"><a class="btn btn--secondary" href="app.html#perspective/breeze-electricals-bottleneck">Read the breakdown</a><a class="link" href="app.html#case/fan-bottleneck">Solve it first</a></div>
         </article>
-        <article class="card card--row span-6">
-          <h3>Picks a case each day</h3>
-          <p>One of the ten comes up each day in turn, so a free 20 minutes always has a starting point.</p>
-          <div class="panel panel--flush"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:calc(100% - 200px);--ay-sm:calc(100% - 200px)">{{NOTIFY}}</div></div></div>
+        <article>
+          <h3>Nila Pumps, make or buy</h3>
+          <p>The pump housing again, with one more fact: the freed line could earn ₹8 lakh a year.</p>
+          <div class="btn-row"><a class="btn btn--secondary" href="app.html#perspective/nila-pumps-make-or-buy">Read the breakdown</a><a class="link" href="app.html#case/make-or-buy">Solve it first</a></div>
         </article>
       </div>
     </div>
   </section>
 
-  <section class="section" id="perspectives" aria-labelledby="persp-h">
-    <div class="wrap">
-      <div class="grid" style="align-items:end">
-        <div class="span-7">
-          <p class="t-label">UNFOLD Perspectives</p>
-          <h2 id="persp-h">Two ways into every case: solve it, or read the breakdown.</h2>
-        </div>
-        <div class="span-5 stack-4">
-          <p class="muted">First-principles teardowns with interactive visuals, trade-off analysis and clear source labels. Switch between reading mode and independent workspace mode anytime.</p>
-          <p><a class="link" href="app.html#perspectives">Explore Perspectives</a></p>
-        </div>
-      </div>
-      <div class="grid" style="margin-top:var(--s-7)">
-        <article class="card card--row span-6 m-nolift">
-          <p class="t-label">Manufacturing · Illustrative case</p>
-          <h3>Breeze Electricals — Factory Bottleneck</h3>
-          <p>Why pushing every stage flat out leaves a ceiling-fan plant shipping 720 against 1,000 demanded — and how a ₹35,000 fix adds ₹63,000/day in contribution.</p>
-          <div class="btn-row"><a class="btn btn--primary" href="app.html#perspective/breeze-electricals-bottleneck">Read my breakdown</a><a class="btn btn--secondary" href="app.html#case/fan-bottleneck">Solve it yourself</a></div>
-        </article>
-        <article class="card card--row span-6 m-nolift">
-          <p class="t-label">Procurement · Illustrative case</p>
-          <h3>Nila Pumps — Make or Buy</h3>
-          <p>A ₹200 quote against a ₹240 costing sheet looks like ₹20 lakh saved until you strip out unavoidable overhead — and price the freed casting line.</p>
-          <div class="btn-row"><a class="btn btn--primary" href="app.html#perspective/nila-pumps-make-or-buy">Read my breakdown</a><a class="btn btn--secondary" href="app.html#case/make-or-buy">Solve it yourself</a></div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="faq" aria-labelledby="faq-h">
+  <section class="section auto" id="faq" aria-labelledby="faq-h">
     <div class="wrap">
       <div class="grid">
-        <div class="span-5 stack-4">
-          <h2 id="faq-h">Questions</h2>
-          <p class="muted">Curated by Levin K. Antony — MBA student exploring operations and supply chain problems through first-principles thinking.</p>
-        </div>
+        <h2 class="span-5" id="faq-h">Questions</h2>
         <div class="faq span-6 start-7">
-          <div class="faq__item"><h3>Is the case library free?</h3><p>Yes. There is no account and no payment, and everything runs in your browser.</p></div>
-          <div class="faq__item"><h3>Where are my case answers kept?</h3><p>In this browser's storage. Export them from the progress page to move them to another device.</p></div>
-          <div class="faq__item"><h3>Are the cases real or illustrative?</h3><p>Every publication is clearly labelled. Practice cases use constructed numbers and are marked illustrative; real-world breakdowns carry attached source references.</p></div>
-          <div class="faq__item"><h3>How long does a case take?</h3><p>Between 15 and 40 minutes. Each case shows its target time, and you can pause the timer.</p></div>
-          <div class="faq__item"><h3>Do I need the toolkit's frameworks first?</h3><p>No. Each case links the frameworks it uses, and the toolkit explains each one in a few paragraphs.</p></div>
-          <div class="faq__item"><h3>Can I add my own cases?</h3><p>Yes. Type one into the studio's form, upload a Word file or paste JSON. Your cases stay in this browser.</p></div>
+          <div class="faq__item"><h3>Is it free?</h3><p>Yes. There is no payment and you don't need an account.</p></div>
+          <div class="faq__item"><h3>Where are my answers kept?</h3><p>In this browser. What you write in today's case here is waiting for you in the app, and you can export it all from the progress page.</p></div>
+          <div class="faq__item"><h3>Are the cases real?</h3><p>{{REAL}} are about real companies and list their sources. The other {{ILL}} use made-up companies and numbers, and are labelled illustrative.</p></div>
+          <div class="faq__item"><h3>Can I add my own case?</h3><p>Yes. Type it into <a href="app.html#studio">the studio</a> or upload a Word file, and it joins your library in this browser.</p></div>
         </div>
-      </div>
-      <div class="grid counts" data-moment="counter-rolls">
-        <div class="span-3"><p class="t-stat">25</p><p class="t-small muted">cases with model answers</p></div>
-        <div class="span-3"><p class="t-stat">87</p><p class="t-small muted">questions across the cases</p></div>
-        <div class="span-3"><p class="t-stat">17</p><p class="t-small muted">frameworks in the toolkit</p></div>
-        <div class="span-3"><p class="t-stat">12</p><p class="t-small muted">kinds of maths drill</p></div>
       </div>
     </div>
   </section>
@@ -300,9 +298,9 @@
     <div class="closing__cta close--type">
       <div class="section-head">
         <h2 id="close-h">Start with today's case</h2>
-        <p class="t-small muted">Free, with no account. Your answers stay in this browser.</p>
+        <p class="t-small muted">Between 15 and 40 minutes, with your answers saved in this browser.</p>
       </div>
-      <a class="btn btn--primary btn--xl btn--wide" href="app.html#today">Start today's case<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      <a class="btn btn--primary btn--xl btn--wide" href="#today">Start today's case<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
     </div>
     <div class="closing__links">
       <div class="grid">
@@ -310,8 +308,8 @@
           <a class="nav__logo logo-word" href="#top" aria-label="UNFOLD, back to the top">unfold<span aria-hidden="true">.</span></a>
           <p class="footer__lede">Case practice for operations leaders.</p>
         </div>
-        <div class="span-2 footer__col"><h3>Cases</h3><ul><li><a href="app.html#perspectives">Perspectives</a></li><li><a href="app.html#cases">Case library</a></li><li><a href="app.html#today">Today's case</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>Method</h3><ul><li><a href="#how">Three steps</a></li><li><a href="app.html#toolkit">Toolkit</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Cases</h3><ul><li><a href="app.html#perspectives">Perspectives</a></li><li><a href="app.html#cases">Case library</a></li><li><a href="#today">Today's case</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Method</h3><ul><li><a href="#method">Six stages</a></li><li><a href="app.html#toolkit">Toolkit</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Tools</h3><ul><li><a href="app.html#gym">Brain gym</a></li><li><a href="app.html#studio">Studio</a></li><li><a href="app.html#progress">Progress</a></li></ul></div>
         <div class="span-2 footer__col"><h3>About</h3><ul><li><a href="#faq">Questions</a></li><li><a href="app.html#perspectives">By Levin K. Antony</a></li></ul></div>
       </div>
@@ -326,7 +324,12 @@
 <script type="module" src="assets/system.js"></script>
 <script type="module" src="assets/motion/motion.js"></script>
 <script type="module" src="assets/layout/layout.js"></script>
-<script type="module" src="assets/diagrams/mount.js"></script>
-<script type="module" src="assets/scenes/scenes.js"></script>
+<script defer src="assets/hero-map.js"></script>
+<script defer src="assets/data.js"></script>
+<script defer src="assets/drills.js"></script>
+<script defer src="assets/config.js"></script>
+<script defer src="assets/scoring.js"></script>
+<script defer src="assets/fan-line.js"></script>
+<script defer src="assets/landing.js"></script>
 </body>
 </html>

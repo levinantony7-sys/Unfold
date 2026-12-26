@@ -1,21 +1,21 @@
 # UNFOLD landing page plan
 
-Line 1, kind: software (a free web app for practising operations case questions; page type software, site-kind software).
-Line 2, deal: hero centred · nav-cards · footer-columns · close-type · rhythm space · buttons tonal · mark initial (the client's own wordmark "unfold." is used instead) · ground sage (lit ground) · scene powers-of-ten-pullback (the page's one effect) · moments marquee-row (#cases), counter-rolls (#faq) · palette: the client's own colours through start.mjs brand (ink #141414, paper #f5f4ed, lime #d7ff3f from the existing "unfold." logo), because the dealt first palette's pink accent clashes with the lime logo; lavender dropped (no violet) · type instrument (Instrument Sans + DM Mono).
+Kind: software (a free web app for practising operations cases). Look: the client's own ink #141414, paper #f5f4ed, lime #d7ff3f; Instrument Sans and DM Mono.
 
-Voice: practitioner-plain (an operations lead explaining to a peer)
-Pairs: exact, not cold; direct, not loud; numbers from the cases themselves
-Person: "you" for the reader; the product is the subject in feature lines; no "we"
-Sentences: mostly 10 to 18 words; one longer one where a step needs explaining
-Humour: none
-House words: case, brief, data table, model answer, hint, brain gym, set, toolkit, studio
-Never: virtue words, puns on "unfold", claims about outcomes or jobs
+Idea: the page is the product. A visitor makes a real operations decision before reading any claim about the site.
+Motion: one opening scene, the map unfolding; it can be replayed, and rests under reduced motion. Below it, motion only when the reader acts, and always the same gesture, paper unfolding. A number is opened into its parts, a cost that stays is folded away, a model answer unfolds, a method stage opens. The fan line moves because work moves through it.
 
-Sections
-1. hero (centred): h1 category + buyer; the window shows a case being worked (make-or-buy, real numbers); loop in the window. 1 screen.
-2. #cases app-frame: case list (window fragment) beside the open case (doc fragment); marquee-row of the ten topics as its last row (moment 1). 1 screen.
-3. #how steps: pick a case (search), answer against the clock (checklist), rate yourself (stat). 1 screen. Calm: no moment (next to the scene).
-4. #progress scene powers-of-ten-pullback: the progress page at true size pulls back into a device. restH 1.
-5. #tools features-2x2 (g2): brain gym (chat), toolkit (tree diagram of the profit bridge), studio (files), daily case (notify). 2 screens. No moment (next to the scene).
-6. #faq: questions + counter-rolls row (moment 2): 10 cases, 42 questions, 17 frameworks, 12 drill types. 1 screen.
-7. footer.closing: close-type + footer-columns. 1 screen.
+Voice: plain, an operations lead explaining to a peer. "You" for the reader. No virtue words, no claims about results.
+
+Sections (behaviour in assets/landing.js, styles in assets/landing.css)
+1. hero: a folded paper map opens in 3D (assets/hero-map.js). ₹240 stands on it in crates, comes apart, and the crates run the plant behind the number. Four labels lead to the tools below.
+1b. #costs: a working costing sheet from the make-or-buy case. Mark the costs that stay, then decide.
+2. #today: the day's case, all questions answerable here, saved to the app's own store (unfold.v2).
+3. #line: a ceiling-fan factory in one row, signs on the picture: winding, assembly, the queue, the slow test rig, a truck. One orange fan is 100 waiting, one box is 100 shipped. Pick fixes, run the week: the pile grows or holds and the truck fills towards 5,000; boxes still owed turn orange.
+4. #method: the six stages as a folded strip, worked on that plant.
+5. #drill: live maths from assets/drills.js.
+6. #cases: the finder, by search, time, area and source, with saved progress.
+7. #perspectives: Levin K. Antony's two breakdowns.
+8. #faq, then the close.
+
+Rules the page breaks on purpose: the taste-skill gate wants every section exactly one or two screens tall and at most two buttons in the hero. The sections here grow with the day's case and with what the reader opens, and the hero's extra buttons are the exercise itself.
